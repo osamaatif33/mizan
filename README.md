@@ -43,7 +43,10 @@ WHATSAPP_TOKEN=...
 WHATSAPP_VERIFY_TOKEN=...
 ```
 
-ويبقى webhook على `https://<domain>/webhook/whatsapp`. القيم دي بتتجاب من تطبيق ميتا (Meta app بحالة استخدام WhatsApp) — تفاصيل الخطوات في `docs/whatsapp-setup.md`.
+ويبقى webhook على `https://<domain>/webhook/whatsapp`. القيم دي بتتجاب من تطبيق ميتا (Meta app بحالة استخدام WhatsApp).
+
+- خطوات واتساب كاملة + القوالب الجاهزة + التكلفة: `docs/whatsapp-setup.md`
+- خطوات النشر على Render + Atlas: `docs/deploy.md`
 
 ### القوالب المطلوبة (utility)
 

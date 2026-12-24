@@ -11,6 +11,7 @@ export const config = {
     verifyToken: process.env.WHATSAPP_VERIFY_TOKEN || 'mizan-verify',
     // fallback credentials used when an office has not connected its own WABA
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
+    wabaId: process.env.WHATSAPP_WABA_ID || '',
     token: process.env.WHATSAPP_TOKEN || '',
     templateLang: process.env.WHATSAPP_TEMPLATE_LANG || 'ar',
   },
