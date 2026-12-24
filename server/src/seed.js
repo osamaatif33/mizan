@@ -13,8 +13,7 @@ import { buildClientMessage, extractDecision } from './services/extract.js';
 const DEMO_EMAIL = process.env.SEED_EMAIL || 'demo@mizan.app';
 const DEMO_PASSWORD = process.env.SEED_PASSWORD || 'demo1234';
 
-async function run() {
-  await connectDb();
+export async function seedDemo() {
 
   await Promise.all([
     Office.deleteMany({ name: /مكتب النور/ }),
@@ -90,7 +89,13 @@ async function run() {
   });
 
   console.log('seeded:', { email: DEMO_EMAIL, password: DEMO_PASSWORD, office: office.name });
-  if (process.argv[1] && process.argv[1].endsWith('seed.js')) await mongoose.disconnect();
+  return { email: DEMO_EMAIL, password: DEMO_PASSWORD };
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+// CLI: `node src/seed.js` reseeds a database you point MONGODB_URI at.
+if (process.argv[1] && process.argv[1].endsWith('seed.js')) {
+  connectDb()
+    .then(seedDemo)
+    .then(() => mongoose.disconnect())
+    .catch((e) => { console.error(e); process.exit(1); });
+}

@@ -5,6 +5,8 @@ import { createApp } from './app.js';
 import { connectDb } from './db.js';
 import { config } from './config.js';
 import { startReminders } from './services/reminders.js';
+import { User } from './models/User.js';
+import { seedDemo } from './seed.js';
 
 const app = createApp();
 const server = http.createServer(app);
@@ -33,6 +35,13 @@ process.on('uncaughtException', (err) => console.error('[uncaughtException]', er
 
 async function main() {
   await connectDb();
+
+  // Fresh database (first deploy): create the demo office so the link opens on a working app.
+  if (process.env.SEED_DEMO !== 'false') {
+    const users = await User.countDocuments();
+    if (users === 0) await seedDemo();
+  }
+
   startReminders(io);
   server.listen(config.port, () => console.log(`[mizan] listening on :${config.port}`));
 }
