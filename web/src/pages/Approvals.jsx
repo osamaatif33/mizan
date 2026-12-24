@@ -1,0 +1,187 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { api, formatDate, formatShort } from '../api.js';
+import { useSocket } from '../App.jsx';
+
+const SOURCE_LABEL = { voice: 'فويس نوت', image: 'صورة قرار', text: 'رسالة نصية' };
+
+export default function Approvals() {
+  const [drafts, setDrafts] = useState([]);
+  const [cases, setCases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
+  const [intake, setIntake] = useState({ caseId: '', text: '' });
+  const [intakeNote, setIntakeNote] = useState('');
+  const [intakeBusy, setIntakeBusy] = useState(false);
+  const socket = useSocket();
+
+  const load = async () => {
+    const data = await api('/drafts?status=pending');
+    setDrafts(data);
+    setLoading(false);
+  };
+
+  useEffect(() => { load().catch((e) => { setError(e.message); setLoading(false); }); }, []);
+  useEffect(() => { api('/cases').then(setCases).catch(() => {}); }, []);
+
+  const sendIntake = async (e) => {
+    e.preventDefault();
+    if (!intake.text.trim()) return;
+    setIntakeBusy(true);
+    setIntakeNote('');
+    try {
+      await api('/drafts/intake', { method: 'POST', body: { caseId: intake.caseId || undefined, text: intake.text, sourceType: 'voice' } });
+      setIntake({ caseId: '', text: '' });
+      setIntakeNote('وصل قرار جديد وتحوّل لمسودة تحت');
+      load();
+    } catch (err) {
+      setIntakeNote(err.message);
+    } finally {
+      setIntakeBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (!socket) return;
+    const handler = () => load().catch(() => {});
+    socket.on('draft:new', handler);
+    return () => socket.off('draft:new', handler);
+  }, [socket]);
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-extrabold">اعتماد القرارات</h1>
+        <p className="mt-1 text-sm text-ink-700/60">كل قرار جاي من واتساب بيظهر هنا. راجعه، عدّل لو محتاج، وبعدين ابعت التحديث للموكل بضغطة.</p>
+      </div>
+
+      <form onSubmit={sendIntake} className="card space-y-3 p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-extrabold">وصل قرار جديد؟ الصقه هنا</h2>
+          <span className="text-[11px] text-ink-700/50">في الإنتاج بييجي تلقائيًا من واتساب</span>
+        </div>
+        <div className="grid gap-3 md:grid-cols-[220px_1fr]">
+          <div>
+            <label className="label">القضية (اختياري — بيتعرف عليها من رقم القضية)</label>
+            <select className="input" value={intake.caseId} onChange={(e) => setIntake({ ...intake, caseId: e.target.value })}>
+              <option value="">— بدون —</option>
+              {cases.map((c) => <option key={c._id} value={c._id}>{c.caseNumber} — {c.title}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">نص القرار (تفريغ الفويس نوت)</label>
+            <textarea className="input" rows={2} value={intake.text} onChange={(e) => setIntake({ ...intake, text: e.target.value })}
+              placeholder="مثال: النهاردة في محكمة الزقازيق، القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة" />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <button className="btn-primary" disabled={intakeBusy}>{intakeBusy ? 'جارٍ التحليل…' : 'حلّل واعمل مسودة'}</button>
+          {intakeNote && <span className="text-xs font-semibold text-emerald-700">{intakeNote}</span>}
+        </div>
+      </form>
+
+      {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</div>}
+      {loading && <div className="text-sm text-ink-700/60">جارٍ التحميل…</div>}
+      {!loading && drafts.length === 0 && (
+        <div className="card p-8 text-center text-sm text-ink-700/60">مفيش قرارات بانتظار الاعتماد دلوقتي.</div>
+      )}
+
+      <div className="space-y-4">
+        {drafts.map((d) => (
+          <DraftCard key={d._id} draft={d} busy={busyId === d._id} onDone={load} setBusy={setBusyId} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DraftCard({ draft, busy, onDone, setBusy }) {
+  const [result, setResult] = useState(draft.extracted?.result || '');
+  const [decisionType, setDecisionType] = useState(draft.extracted?.decisionType || '');
+  const [nextDate, setNextDate] = useState(draft.extracted?.nextDate ? new Date(draft.extracted.nextDate).toISOString().slice(0, 10) : '');
+  const [clientMessage, setClientMessage] = useState(draft.clientMessage || '');
+  const [error, setError] = useState('');
+
+  const confidence = Math.round((draft.extracted?.confidence || 0) * 100);
+
+  const approve = async () => {
+    setBusy(draft._id);
+    setError('');
+    try {
+      await api(`/drafts/${draft._id}/approve`, {
+        method: 'POST',
+        body: { result, decisionType, nextDate: nextDate || null, clientMessage },
+      });
+      await onDone();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reject = async () => {
+    setBusy(draft._id);
+    try {
+      await api(`/drafts/${draft._id}/reject`, { method: 'POST' });
+      await onDone();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-200 bg-sand-50 px-5 py-3">
+        <div className="flex items-center gap-2">
+          <span className="badge bg-ink-900 text-white">{SOURCE_LABEL[draft.sourceType] || draft.sourceType}</span>
+          <span className="text-sm font-bold">{draft.caseId?.title || 'قرار غير مرتبط بقضية'}</span>
+          {draft.caseId?.caseNumber && <span className="text-xs text-ink-700/60">({draft.caseId.caseNumber})</span>}
+        </div>
+        <div className="flex items-center gap-3 text-xs text-ink-700/60">
+          <span>دقة الاستخراج {confidence}%</span>
+          <span>{formatShort(draft.createdAt)}</span>
+        </div>
+      </div>
+
+      <div className="grid gap-5 p-5 md:grid-cols-2">
+        <div className="space-y-3">
+          <div>
+            <div className="label">النص الوارد</div>
+            <div className="rounded-xl bg-sand-100 p-3 text-sm leading-6 text-ink-800">{draft.rawText || '—'}</div>
+          </div>
+          <div>
+            <label className="label">القرار</label>
+            <input className="input" value={result} onChange={(e) => setResult(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label">نوع القرار</label>
+              <input className="input" value={decisionType} onChange={(e) => setDecisionType(e.target.value)} placeholder="تأجيل / حجز للحكم…" />
+            </div>
+            <div>
+              <label className="label">الموعد القادم</label>
+              <input className="input" type="date" value={nextDate} onChange={(e) => setNextDate(e.target.value)} />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <div className="label">الرسالة اللي هتتبعت للموكل{draft.clientId?.name ? ` — ${draft.clientId.name}` : ''}</div>
+            <textarea className="input min-h-[160px] leading-7" value={clientMessage} onChange={(e) => setClientMessage(e.target.value)} />
+          </div>
+          {draft.clientId?.phone && <div className="text-[11px] text-ink-700/50">واتساب: +{draft.clientId.phone}</div>}
+          {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</div>}
+          <div className="flex gap-2">
+            <button className="btn-gold flex-1 py-2.5" disabled={busy} onClick={approve}>
+              {busy ? 'جارٍ الإرسال…' : 'اعتمد وابعت للموكل'}
+            </button>
+            <button className="btn-ghost" disabled={busy} onClick={reject}>تجاهل</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,140 @@
+import express from 'express';
+import { DecisionDraft } from '../models/DecisionDraft.js';
+import { Case } from '../models/Case.js';
+import { Client } from '../models/Client.js';
+import { Hearing } from '../models/Hearing.js';
+import { MessageLog } from '../models/MessageLog.js';
+import { Office } from '../models/Office.js';
+import { requireAuth } from '../middleware/auth.js';
+import { createDraftFromText } from '../services/intake.js';
+import { providerFor } from '../services/whatsapp/index.js';
+import { buildClientMessage, formatArabicDate } from '../services/extract.js';
+
+export const draftsRouter = express.Router();
+draftsRouter.use(requireAuth);
+
+draftsRouter.get('/', async (req, res) => {
+  const filter = { officeId: req.user.officeId };
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.caseId) filter.caseId = req.query.caseId;
+  const drafts = await DecisionDraft.find(filter)
+    .populate('caseId', 'caseNumber title court')
+    .populate('clientId', 'name phone')
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
+  res.json(drafts);
+});
+
+// Manual / simulated intake (also the path used by the WhatsApp webhook).
+draftsRouter.post('/intake', async (req, res) => {
+  const { caseId, text, sourceType } = req.body || {};
+  if (!text || !String(text).trim()) return res.status(400).json({ error: 'النص مطلوب' });
+  const office = await Office.findById(req.user.officeId);
+  const caseDoc = caseId ? await Case.findOne({ _id: caseId, officeId: office._id }) : null;
+  const payload = await createDraftFromText({
+    office,
+    caseDoc,
+    text: String(text),
+    sourceType: sourceType || 'text',
+    createdBy: req.user.id,
+    io: req.app.get('io'),
+  });
+  res.status(201).json(payload);
+});
+
+draftsRouter.post('/:id/approve', async (req, res) => {
+  const draft = await DecisionDraft.findOne({ _id: req.params.id, officeId: req.user.officeId });
+  if (!draft) return res.status(404).json({ error: 'المسودة غير موجودة' });
+  if (draft.status === 'sent') return res.status(409).json({ error: 'اتبعتت بالفعل' });
+
+  const office = await Office.findById(req.user.officeId);
+  const caseDoc = draft.caseId ? await Case.findOne({ _id: draft.caseId, officeId: office._id }) : null;
+  const client = draft.clientId ? await Client.findById(draft.clientId) : null;
+
+  const body = (req.body || {});
+  const result = body.result ?? draft.extracted?.result;
+  const decisionType = body.decisionType ?? draft.extracted?.decisionType;
+  const nextDate = body.nextDate ? new Date(body.nextDate) : draft.extracted?.nextDate;
+
+  // 1) Record the hearing outcome + move the case's next date
+  let hearing = null;
+  if (caseDoc) {
+    hearing = await Hearing.create({
+      officeId: office._id,
+      caseId: caseDoc._id,
+      date: new Date(),
+      court: body.court || draft.extracted?.court || caseDoc.court,
+      result,
+      nextDate: nextDate || undefined,
+      decisionText: draft.rawText,
+      source: draft.sourceType,
+    });
+    if (nextDate) await Case.updateOne({ _id: caseDoc._id }, { $set: { nextHearingAt: nextDate } });
+  }
+
+  // 2) Build the exact text the client receives, then send it through the office provider
+  const clientMessage = body.clientMessage || draft.clientMessage || buildClientMessage({
+    clientName: client?.name,
+    caseNumber: draft.extracted?.caseNumber || caseDoc?.caseNumber,
+    decisionType,
+    result,
+    nextDate,
+    officeName: office.name,
+  });
+
+  let send = { status: 'skipped', providerMessageId: null, provider: 'none' };
+  if (client?.phone) {
+    try {
+      const provider = providerFor(office);
+      send = await provider.sendTemplate({
+        to: client.phone,
+        templateName: 'hearing_update',
+        params: [client?.name || 'الموكل', `${decisionType || ''}${nextDate ? ' - ' + formatArabicDate(nextDate) : ''}`.trim()],
+        body: clientMessage,
+      });
+      await MessageLog.create({
+        officeId: office._id,
+        clientId: client._id,
+        caseId: caseDoc?._id,
+        direction: 'out',
+        to: client.phone,
+        body: clientMessage,
+        templateName: 'hearing_update',
+        provider: send.provider,
+        status: send.status,
+        providerMessageId: send.providerMessageId,
+      });
+    } catch (err) {
+      send = { status: 'failed', error: err.message, provider: 'cloud' };
+    }
+  }
+
+  draft.status = send.status === 'failed' ? 'approved' : 'sent';
+  draft.extracted = { ...(draft.extracted?.toObject?.() || draft.extracted || {}), result, decisionType, nextDate: nextDate || null };
+  draft.clientMessage = clientMessage;
+  draft.hearingId = hearing?._id;
+  draft.approvedBy = req.user.id;
+  draft.approvedAt = new Date();
+  if (send.status !== 'failed') draft.sentAt = new Date();
+  await draft.save();
+
+  const io = req.app.get('io');
+  io?.to(`office:${office._id}`).emit('draft:updated', { draftId: draft._id, status: draft.status });
+  io?.to(`office:${office._id}`).emit('toast', {
+    kind: send.status === 'failed' ? 'error' : 'success',
+    text: send.status === 'failed' ? `فشل الإرسال: ${send.error}` : 'تم إرسال التحديث للموكل',
+  });
+
+  res.json({ draft, send, hearing });
+});
+
+draftsRouter.post('/:id/reject', async (req, res) => {
+  const draft = await DecisionDraft.findOneAndUpdate(
+    { _id: req.params.id, officeId: req.user.officeId },
+    { $set: { status: 'rejected' } },
+    { new: true }
+  );
+  if (!draft) return res.status(404).json({ error: 'المسودة غير موجودة' });
+  res.json(draft);
+});

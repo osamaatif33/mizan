@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: mizan
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm --prefix web install && npm --prefix web run build && npm --prefix server install
+    startCommand: node server/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WHATSAPP_PROVIDER
+        value: mock
+      - key: WHATSAPP_VERIFY_TOKEN
+        value: mizan-verify
+      - key: AI_EXTRACTOR
+        value: rule

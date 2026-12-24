@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-sand-50 text-ink-900; font-feature-settings: "kern"; }
+
+.card { @apply bg-white rounded-2xl border border-sand-200 shadow-sm; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition; }
+.btn-primary { @apply btn bg-ink-900 text-white hover:bg-ink-800 disabled:opacity-50; }
+.btn-gold { @apply btn bg-gold-400 text-ink-900 hover:bg-gold-500; }
+.btn-ghost { @apply btn border border-sand-200 bg-white hover:bg-sand-100; }
+.input { @apply w-full rounded-xl border border-sand-200 bg-white px-3 py-2 text-sm outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-400/20; }
+.label { @apply block text-xs font-semibold text-ink-700/70 mb-1; }
+.badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }

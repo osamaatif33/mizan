@@ -1,0 +1,64 @@
+import express from 'express';
+import { Office } from '../models/Office.js';
+import { User } from '../models/User.js';
+import { Client } from '../models/Client.js';
+import { Case } from '../models/Case.js';
+import { MessageLog } from '../models/MessageLog.js';
+import { config } from '../config.js';
+import { parseCloudWebhook } from '../services/whatsapp/index.js';
+import { createDraftFromText } from '../services/intake.js';
+
+export const webhookRouter = express.Router();
+
+// Meta webhook verification handshake
+webhookRouter.get('/whatsapp', (req, res) => {
+  const mode = req.query['hub.mode'];
+  const token = req.query['hub.verify_token'];
+  const challenge = req.query['hub.challenge'];
+  if (mode === 'subscribe' && token === config.whatsapp.verifyToken) return res.status(200).send(challenge);
+  return res.sendStatus(403);
+});
+
+// Inbound messages from lawyers (voice note / photo of the hearing sheet / text)
+webhookRouter.post('/whatsapp', async (req, res) => {
+  res.sendStatus(200); // ack fast, Meta retries otherwise
+  try {
+    const messages = parseCloudWebhook(req.body);
+    const io = req.app.get('io');
+    for (const msg of messages) {
+      let office = null;
+      if (msg.phoneNumberId) office = await Office.findOne({ 'whatsapp.phoneNumberId': msg.phoneNumberId });
+      if (!office) office = await Office.findOne({ 'whatsapp.provider': 'mock' });
+      if (!office) continue;
+
+      const lawyer = await User.findOne({ officeId: office._id, phone: { $in: [msg.from, `+${msg.from}`] } });
+      const client = await Client.findOne({ officeId: office._id, phone: msg.from });
+
+      if (lawyer) {
+        if (msg.type === 'audio' || msg.type === 'image') {
+          // Media arrives but transcription/OCR need a configured provider (see README).
+          await createDraftFromText({
+            office,
+            caseDoc: null,
+            text: '',
+            sourceType: msg.type === 'audio' ? 'voice' : 'image',
+            mediaUrl: msg.mediaId,
+            createdBy: lawyer._id,
+            io,
+          });
+        } else if (msg.text) {
+          await createDraftFromText({ office, caseDoc: null, text: msg.text, sourceType: 'text', createdBy: lawyer._id, io });
+        }
+      } else if (client) {
+        await MessageLog.create({
+          officeId: office._id, clientId: client._id, direction: 'in', to: msg.from,
+          body: msg.text || `[${msg.type}]`, provider: 'cloud', status: 'received',
+          providerMessageId: msg.providerMessageId,
+        });
+        io?.to(`office:${office._id}`).emit('client:message', { clientName: client.name, text: msg.text });
+      }
+    }
+  } catch (err) {
+    console.error('[webhook] failed', err.message);
+  }
+});
