@@ -4,6 +4,7 @@ import { useAuth } from '../App.jsx';
 
 const links = [
   { to: '/', label: 'الرئيسية', icon: '▦' },
+  { to: '/assistant', label: 'مساعد المكتب', icon: '✦' },
   { to: '/approvals', label: 'اعتماد القرارات', icon: '✓' },
   { to: '/cases', label: 'القضايا', icon: '⚖' },
   { to: '/clients', label: 'الموكلين', icon: '☎' },

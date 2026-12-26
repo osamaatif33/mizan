@@ -11,6 +11,7 @@ import Approvals from './pages/Approvals.jsx';
 import Clients from './pages/Clients.jsx';
 import Fees from './pages/Fees.jsx';
 import Chat from './pages/Chat.jsx';
+import Assistant from './pages/Assistant.jsx';
 import Settings from './pages/Settings.jsx';
 
 const AuthContext = createContext(null);
@@ -77,6 +78,7 @@ export default function App() {
             <Layout>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/assistant" element={<Assistant />} />
                 <Route path="/cases" element={<Cases />} />
                 <Route path="/cases/:id" element={<CaseDetail />} />
                 <Route path="/approvals" element={<Approvals />} />
