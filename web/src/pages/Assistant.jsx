@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 
-const GREETING = 'أهلاً أستاذ. اسألني عن مكتبك بالعربي — قضايا، موكلين، جلسات، قرارات مستنية اعتماد، أو أتعاب. الرد كله من بيانات مكتبك.';
+const GREETING = 'أهلاً أستاذ. أنا مساعد بيانات المكتب — بجاوب على ٦ أنواع: موكل بالاسم، قضية برقمها، الجلسات، الأتعاب، القرارات المستنية اعتماد، وأعداد المكتب. أي سؤال برّا دول مش هخمّن فيه، والرد كله من بيانات مكتبك.';
 
 export default function Assistant() {
   const [messages, setMessages] = useState([{ role: 'assistant', text: GREETING, intro: true }]);
