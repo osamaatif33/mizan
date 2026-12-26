@@ -13,3 +13,7 @@ body { @apply bg-sand-50 text-ink-900; font-feature-settings: "kern"; }
 .input { @apply w-full rounded-xl border border-sand-200 bg-white px-3 py-2 text-sm outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-400/20; }
 .label { @apply block text-xs font-semibold text-ink-700/70 mb-1; }
 .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+
+/* جداول الموبايل: منع كسر الأرقام والتواريخ جوه الخلايا */
+.card table th,
+.card table td { white-space: nowrap; }
