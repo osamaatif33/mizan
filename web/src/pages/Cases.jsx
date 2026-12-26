@@ -36,9 +36,9 @@ export default function Cases() {
           <h1 className="text-2xl font-extrabold">القضايا</h1>
           <p className="mt-1 text-sm text-ink-700/60">{cases.length} قضية مسجّلة في المكتب.</p>
         </div>
-        <div className="flex gap-2">
-          <input className="input w-56" placeholder="ابحث برقم أو عنوان…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button className="btn-gold" onClick={() => setOpen(true)}>+ قضية جديدة</button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <input className="input w-full sm:w-56" placeholder="ابحث برقم أو عنوان…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <button className="btn-gold w-full whitespace-nowrap sm:w-auto" onClick={() => setOpen(true)}>+ قضية جديدة</button>
         </div>
       </div>
 
