@@ -24,57 +24,73 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-full place-items-center bg-ink-900 px-4 py-10">
+    <main className="grid min-h-full place-items-center bg-ink-900 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center text-sand-100">
-          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-gold-400 text-2xl font-black text-ink-900">م</div>
+          <div aria-hidden="true" className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-gold-400 text-2xl font-black text-ink-900">م</div>
           <h1 className="text-2xl font-extrabold">ميزان</h1>
-          <p className="mt-1 text-sm text-sand-200/60">وكيل مكتب المحاماة على واتساب</p>
+          <p className="mt-1 text-sm text-sand-200/80">وكيل مكتب المحاماة على واتساب</p>
         </div>
 
         <form onSubmit={submit} className="card space-y-4 p-6">
-          <div className="flex rounded-xl bg-sand-100 p-1 text-sm font-semibold">
-            <button type="button" onClick={() => setMode('login')} className={`flex-1 rounded-lg py-2 ${mode === 'login' ? 'bg-white shadow-sm' : 'text-ink-700/60'}`}>دخول</button>
-            <button type="button" onClick={() => setMode('register')} className={`flex-1 rounded-lg py-2 ${mode === 'register' ? 'bg-white shadow-sm' : 'text-ink-700/60'}`}>مكتب جديد</button>
+          <div role="tablist" aria-label="دخول أو مكتب جديد" className="flex rounded-xl bg-sand-100 p-1 text-sm font-semibold">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              onClick={() => setMode('login')}
+              className={`flex-1 rounded-lg py-2 ${mode === 'login' ? 'bg-white shadow-sm' : 'text-ink-700/70'}`}
+            >
+              دخول
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              onClick={() => setMode('register')}
+              className={`flex-1 rounded-lg py-2 ${mode === 'register' ? 'bg-white shadow-sm' : 'text-ink-700/70'}`}
+            >
+              مكتب جديد
+            </button>
           </div>
 
           {mode === 'register' && (
             <>
               <div>
-                <label className="label">اسم المكتب</label>
-                <input className="input" value={form.officeName} onChange={set('officeName')} placeholder="مكتب النور للمحاماة" />
+                <label htmlFor="officeName" className="label">اسم المكتب</label>
+                <input id="officeName" name="officeName" autoComplete="organization" className="input" value={form.officeName} onChange={set('officeName')} placeholder="مكتب النور للمحاماة" />
               </div>
               <div>
-                <label className="label">اسم المحامي</label>
-                <input className="input" value={form.name} onChange={set('name')} placeholder="أ. محمود النور" />
+                <label htmlFor="lawyerName" className="label">اسم المحامي</label>
+                <input id="lawyerName" name="name" autoComplete="name" className="input" value={form.name} onChange={set('name')} placeholder="أ. محمود النور" />
               </div>
               <div>
-                <label className="label">رقم الواتساب (بصيغة دولية)</label>
-                <input className="input" value={form.phone} onChange={set('phone')} placeholder="201000000000" />
+                <label htmlFor="phone" className="label">رقم الواتساب (بصيغة دولية)</label>
+                <input id="phone" name="phone" inputMode="tel" autoComplete="tel" className="input" value={form.phone} onChange={set('phone')} placeholder="201000000000" />
               </div>
             </>
           )}
 
           <div>
-            <label className="label">الإيميل</label>
-            <input className="input" type="email" value={form.email} onChange={set('email')} />
+            <label htmlFor="email" className="label">الإيميل</label>
+            <input id="email" name="email" type="email" autoComplete="email" className="input" value={form.email} onChange={set('email')} />
           </div>
           <div>
-            <label className="label">كلمة السر</label>
-            <input className="input" type="password" value={form.password} onChange={set('password')} />
+            <label htmlFor="password" className="label">كلمة السر</label>
+            <input id="password" name="password" type="password" autoComplete="current-password" className="input" value={form.password} onChange={set('password')} />
           </div>
 
-          {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</div>}
+          {error && <div role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</div>}
 
           <button className="btn-gold w-full py-2.5" disabled={busy}>
             {busy ? 'لحظة…' : mode === 'login' ? 'دخول' : 'إنشاء المكتب'}
           </button>
 
-          <p className="text-center text-[11px] text-ink-700/50">
+          <p className="text-center text-xs text-ink-700/70">
             حساب تجريبي: demo@mizan.app / demo1234
           </p>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

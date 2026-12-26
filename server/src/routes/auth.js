@@ -3,10 +3,11 @@ import bcrypt from 'bcryptjs';
 import { Office } from '../models/Office.js';
 import { User } from '../models/User.js';
 import { signToken, requireAuth } from '../middleware/auth.js';
+import { loginLimiter, registerLimiter } from '../middleware/security.js';
 
 export const authRouter = express.Router();
 
-authRouter.post('/register', async (req, res) => {
+authRouter.post('/register', registerLimiter, async (req, res) => {
   const { officeName, name, email, password, phone, city } = req.body || {};
   if (!officeName || !name || !email || !password) {
     return res.status(400).json({ error: 'كل الحقول المطلوبة لازم تتكتب' });
@@ -23,7 +24,7 @@ authRouter.post('/register', async (req, res) => {
   res.status(201).json({ token: signToken(user), user: publicUser(user), office: publicOffice(office) });
 });
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body || {};
   const user = await User.findOne({ email: String(email || '').toLowerCase() });
   if (!user || !user.active) return res.status(401).json({ error: 'بيانات الدخول غير صحيحة' });

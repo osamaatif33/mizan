@@ -120,13 +120,13 @@ export default function Approvals() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">اعتماد القرارات</h1>
-        <p className="mt-1 text-sm text-ink-700/60">كل قرار جاي من واتساب بيظهر هنا. راجعه، عدّل لو محتاج، وبعدين ابعت التحديث للموكل بضغطة.</p>
+        <p className="mt-1 text-sm text-ink-700/75">كل قرار جاي من واتساب بيظهر هنا. راجعه، عدّل لو محتاج، وبعدين ابعت التحديث للموكل بضغطة.</p>
       </div>
 
       <form onSubmit={sendIntake} className="card space-y-3 p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-extrabold">وصل قرار جديد؟ الصقه هنا</h2>
-          <span className="text-[11px] text-ink-700/50">في الإنتاج بييجي تلقائيًا من واتساب</span>
+          <span className="text-[11px] text-ink-700/70">في الإنتاج بييجي تلقائيًا من واتساب</span>
         </div>
         <div className="grid gap-3 md:grid-cols-[220px_1fr]">
           <div>
@@ -193,9 +193,9 @@ export default function Approvals() {
       )}
 
       {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</div>}
-      {loading && <div className="text-sm text-ink-700/60">جارٍ التحميل…</div>}
+      {loading && <div className="text-sm text-ink-700/75">جارٍ التحميل…</div>}
       {!loading && drafts.length === 0 && (
-        <div className="card p-8 text-center text-sm text-ink-700/60">مفيش قرارات بانتظار الاعتماد دلوقتي.</div>
+        <div className="card p-8 text-center text-sm text-ink-700/75">مفيش قرارات بانتظار الاعتماد دلوقتي.</div>
       )}
 
       <div className="space-y-4">
@@ -250,9 +250,9 @@ function DraftCard({ draft, busy, onDone, setBusy }) {
         <div className="flex items-center gap-2">
           <span className="badge bg-ink-900 text-white">{SOURCE_LABEL[draft.sourceType] || draft.sourceType}</span>
           <span className="text-sm font-bold">{draft.caseId?.title || 'قرار غير مرتبط بقضية'}</span>
-          {draft.caseId?.caseNumber && <span className="text-xs text-ink-700/60">({draft.caseId.caseNumber})</span>}
+          {draft.caseId?.caseNumber && <span className="text-xs text-ink-700/75">({draft.caseId.caseNumber})</span>}
         </div>
-        <div className="flex items-center gap-3 text-xs text-ink-700/60">
+        <div className="flex items-center gap-3 text-xs text-ink-700/75">
           <span>دقة الاستخراج {confidence}%</span>
           <span>{formatShort(draft.createdAt)}</span>
         </div>
@@ -285,7 +285,7 @@ function DraftCard({ draft, busy, onDone, setBusy }) {
             <div className="label">الرسالة اللي هتتبعت للموكل{draft.clientId?.name ? ` — ${draft.clientId.name}` : ''}</div>
             <textarea className="input min-h-[160px] leading-7" value={clientMessage} onChange={(e) => setClientMessage(e.target.value)} />
           </div>
-          {draft.clientId?.phone && <div className="text-[11px] text-ink-700/50">واتساب: +{draft.clientId.phone}</div>}
+          {draft.clientId?.phone && <div className="text-[11px] text-ink-700/70">واتساب: +{draft.clientId.phone}</div>}
           {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</div>}
           <div className="flex gap-2">
             <button className="btn-gold flex-1 py-2.5" disabled={busy} onClick={approve}>

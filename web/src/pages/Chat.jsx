@@ -43,7 +43,7 @@ export default function Chat() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">محادثات الموكلين</h1>
-        <p className="mt-1 text-sm text-ink-700/60">الوكيل بيرد تلقائيًا من بيانات القضية، وأي سؤال قانوني بيتحوّل للمحامي.</p>
+        <p className="mt-1 text-sm text-ink-700/75">الوكيل بيرد تلقائيًا من بيانات القضية، وأي سؤال قانوني بيتحوّل للمحامي.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-[260px_1fr]">
@@ -57,30 +57,30 @@ export default function Chat() {
                   className={`w-full px-4 py-3 text-right transition ${active === t.clientId ? 'bg-sand-100' : 'hover:bg-sand-50'}`}
                 >
                   <div className="text-sm font-bold">{t.client?.name || 'موكل'}</div>
-                  <div className="truncate text-[11px] text-ink-700/60">{t.lastDirection === 'in' ? '← ' : '→ '}{t.lastMessage}</div>
+                  <div className="truncate text-[11px] text-ink-700/75">{t.lastDirection === 'in' ? '← ' : '→ '}{t.lastMessage}</div>
                 </button>
               </li>
             ))}
-            {threads.length === 0 && <li className="px-4 py-6 text-center text-xs text-ink-700/50">مفيش محادثات بعد.</li>}
+            {threads.length === 0 && <li className="px-4 py-6 text-center text-xs text-ink-700/70">مفيش محادثات بعد.</li>}
           </ul>
         </div>
 
         <div className="card flex min-h-[520px] flex-col">
-          {!active && <div className="grid flex-1 place-items-center text-sm text-ink-700/50">اختار موكل من القائمة.</div>}
+          {!active && <div className="grid flex-1 place-items-center text-sm text-ink-700/70">اختار موكل من القائمة.</div>}
           {active && (
             <>
               <div className="flex items-center justify-between border-b border-sand-200 px-4 py-3">
                 <div className="text-sm font-bold">{activeClient?.name}</div>
-                <div className="text-[11px] text-ink-700/50">+{activeClient?.phone}</div>
+                <div className="text-[11px] text-ink-700/70">+{activeClient?.phone}</div>
               </div>
               <div className="flex-1 space-y-2 overflow-auto p-4">
                 {messages.map((m) => (
                   <div key={m._id} className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.direction === 'out' ? 'ml-auto bg-emerald-50' : 'bg-sand-100'}`}>
                     <div>{m.body}</div>
-                    <div className="mt-1 text-[10px] text-ink-700/40">{formatShort(m.createdAt)}</div>
+                    <div className="mt-1 text-[10px] text-ink-700/75">{formatShort(m.createdAt)}</div>
                   </div>
                 ))}
-                {messages.length === 0 && <div className="text-center text-xs text-ink-700/50">مفيش رسائل.</div>}
+                {messages.length === 0 && <div className="text-center text-xs text-ink-700/70">مفيش رسائل.</div>}
               </div>
               <div className="border-t border-sand-200 p-3">
                 {note && <div className="mb-2 rounded-xl bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">{note}</div>}

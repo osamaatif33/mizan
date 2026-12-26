@@ -34,7 +34,7 @@ export default function Cases() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">القضايا</h1>
-          <p className="mt-1 text-sm text-ink-700/60">{cases.length} قضية مسجّلة في المكتب.</p>
+          <p className="mt-1 text-sm text-ink-700/75">{cases.length} قضية مسجّلة في المكتب.</p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <input className="input w-full sm:w-56" placeholder="ابحث برقم أو عنوان…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -62,11 +62,11 @@ export default function Cases() {
                 <td className="hidden px-4 py-3 text-ink-700/70 md:table-cell">{c.clientId?.name}</td>
                 <td className="hidden px-4 py-3 text-ink-700/70 md:table-cell">{c.court}</td>
                 <td className="px-4 py-3">{c.nextHearingAt ? formatShort(c.nextHearingAt) : '—'}</td>
-                <td className="px-4 py-3">{c.pendingDrafts ? <span className="badge bg-amber-100 text-amber-800">{c.pendingDrafts} بانتظار</span> : <span className="text-xs text-ink-700/40">—</span>}</td>
+                <td className="px-4 py-3">{c.pendingDrafts ? <span className="badge bg-amber-100 text-amber-800">{c.pendingDrafts} بانتظار</span> : <span className="text-xs text-ink-700/75">—</span>}</td>
               </tr>
             ))}
             {cases.length === 0 && (
-              <tr><td colSpan="6" className="px-4 py-8 text-center text-ink-700/50">مفيش قضايا مطابقة.</td></tr>
+              <tr><td colSpan="6" className="px-4 py-8 text-center text-ink-700/70">مفيش قضايا مطابقة.</td></tr>
             )}
           </tbody>
         </table></div>

@@ -5,6 +5,7 @@ import { Office } from '../models/Office.js';
 import { requireAuth } from '../middleware/auth.js';
 import { providerFor } from '../services/whatsapp/index.js';
 import { answerClientQuestion } from '../services/clientAgent.js';
+import { objectIdParam } from '../middleware/validate.js';
 
 export const chatRouter = express.Router();
 chatRouter.use(requireAuth);
@@ -36,14 +37,14 @@ chatRouter.get('/', async (req, res) => {
   res.json(threads);
 });
 
-chatRouter.get('/:clientId', async (req, res) => {
+chatRouter.get('/:clientId', objectIdParam('clientId'), async (req, res) => {
   const client = await Client.findOne({ _id: req.params.clientId, officeId: req.user.officeId });
   if (!client) return res.status(404).json({ error: 'الموكل غير موجود' });
   const messages = await MessageLog.find({ officeId: req.user.officeId, clientId: client._id }).sort({ createdAt: 1 }).limit(200).lean();
   res.json({ client, messages });
 });
 
-chatRouter.post('/:clientId', async (req, res) => {
+chatRouter.post('/:clientId', objectIdParam('clientId'), async (req, res) => {
   const { body, auto } = req.body || {};
   const office = await Office.findById(req.user.officeId);
   const client = await Client.findOne({ _id: req.params.clientId, officeId: office._id });

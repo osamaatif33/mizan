@@ -5,7 +5,7 @@
   "description": "ميزان — وكيل مكتب المحاماة على واتساب",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix web install",
-    "build": "npm --prefix web run build",
+    "build": "npm --prefix web run build && node scripts/postbuild.mjs",
     "dev": "node server/dev-local.js",
     "start": "node server/src/index.js",
     "seed": "node server/src/seed.js",

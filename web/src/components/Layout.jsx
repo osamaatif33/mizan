@@ -22,7 +22,7 @@ function SidebarBody({ user, office, logout, onNavigate }) {
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-gold-400 text-lg font-black text-ink-900">م</div>
           <div>
             <div className="text-lg font-extrabold leading-tight">ميزان</div>
-            <div className="text-[11px] text-sand-200/60">وكيل المكتب على واتساب</div>
+            <div className="text-[11px] text-sand-200/80">وكيل المكتب على واتساب</div>
           </div>
         </div>
         {onNavigate && (
@@ -57,7 +57,7 @@ function SidebarBody({ user, office, logout, onNavigate }) {
 
       <div className="border-t border-white/10 p-4">
         <div className="text-sm font-bold">{user?.name}</div>
-        <div className="mb-3 text-[11px] text-sand-200/60">{office?.name}</div>
+        <div className="mb-3 text-[11px] text-sand-200/80">{office?.name}</div>
         <button
           className="btn w-full border border-white/15 text-xs text-sand-100 hover:bg-white/10"
           onClick={() => { onNavigate?.(); logout(); navigate('/'); }}

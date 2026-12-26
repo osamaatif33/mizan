@@ -28,4 +28,6 @@ const draftSchema = new mongoose.Schema({
   sentAt: Date,
 }, { timestamps: true });
 
+draftSchema.index({ officeId: 1, status: 1, createdAt: -1 });
+
 export const DecisionDraft = mongoose.model('DecisionDraft', draftSchema);

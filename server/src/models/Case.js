@@ -15,5 +15,6 @@ const caseSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 caseSchema.index({ officeId: 1, caseNumber: 1 }, { unique: true });
+caseSchema.index({ officeId: 1, status: 1, nextHearingAt: 1 });
 
 export const Case = mongoose.model('Case', caseSchema);

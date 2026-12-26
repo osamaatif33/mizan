@@ -13,4 +13,7 @@ const messageLogSchema = new mongoose.Schema({
   providerMessageId: String,
 }, { timestamps: true });
 
+messageLogSchema.index({ officeId: 1, clientId: 1, createdAt: -1 });
+messageLogSchema.index({ officeId: 1, createdAt: -1 });
+
 export const MessageLog = mongoose.model('MessageLog', messageLogSchema);

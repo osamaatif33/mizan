@@ -8,4 +8,6 @@ const mediaSchema = new mongoose.Schema({
   data: Buffer,
 }, { timestamps: true });
 
+mediaSchema.index({ officeId: 1, createdAt: -1 });
+
 export const Media = mongoose.model('Media', mediaSchema);

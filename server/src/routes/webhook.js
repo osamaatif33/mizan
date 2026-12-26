@@ -29,9 +29,18 @@ webhookRouter.post('/whatsapp', async (req, res) => {
     const io = req.app.get('io');
     for (const msg of messages) {
       let office = null;
+      // المكتب بيتحدد من رقم الواتساب المستلم. مفيش fallback لمكتب تاني — الرسالة بتترفض بدل ما تتدخل مكتب غلط.
       if (msg.phoneNumberId) office = await Office.findOne({ 'whatsapp.phoneNumberId': msg.phoneNumberId });
-      if (!office) office = await Office.findOne({ 'whatsapp.provider': 'mock' });
-      if (!office) continue;
+      if (!office) {
+        const clientOwner = await Client.findOne({ phone: msg.from }).select('officeId').lean();
+        const lawyerOwner = clientOwner ? null : await User.findOne({ phone: { $in: [msg.from, `+${msg.from}`] } }).select('officeId').lean();
+        const ownerId = clientOwner?.officeId || lawyerOwner?.officeId;
+        if (ownerId) office = await Office.findById(ownerId);
+      }
+      if (!office) {
+        console.warn('[webhook] dropped message: no office for number');
+        continue;
+      }
 
       const lawyer = await User.findOne({ officeId: office._id, phone: { $in: [msg.from, `+${msg.from}`] } });
       const client = await Client.findOne({ officeId: office._id, phone: msg.from });

@@ -9,6 +9,8 @@ import { Media } from '../models/Media.js';
 import { requireAuth } from '../middleware/auth.js';
 import { createDraftFromText } from '../services/intake.js';
 import { transcribeAudio, transcriberStatus } from '../services/transcribe.js';
+import { isObjectId, objectIdParam, asString } from '../middleware/validate.js';
+import { sniffFile, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from '../services/fileGuard.js';
 import { providerFor } from '../services/whatsapp/index.js';
 import { buildClientMessage, formatArabicDate } from '../services/extract.js';
 
@@ -55,11 +57,14 @@ draftsRouter.post(
   async (req, res) => {
     const buffer = Buffer.isBuffer(req.body) ? req.body : null;
     if (!buffer || !buffer.length) return res.status(400).json({ error: 'مفيش صوت وصل' });
+    if (buffer.length > MAX_AUDIO_BYTES) return res.status(413).json({ error: 'التسجيل أكبر من ١٥ ميجا — سجّل مدة أقصر' });
+    const sniff = sniffFile(buffer);
+    if (sniff.kind !== 'audio') return res.status(415).json({ error: 'الملف مش تسجيل صوتي معروف (webm / ogg / mp4 / wav / mp3)' });
 
     const office = await Office.findById(req.user.officeId);
     const caseId = req.query.caseId || req.body?.caseId;
     const caseDoc = caseId ? await Case.findOne({ _id: caseId, officeId: office._id }) : null;
-    const mimeType = req.headers['content-type'] || 'audio/webm';
+    const mimeType = sniff.type;
 
     const media = await Media.create({
       officeId: office._id,
@@ -105,10 +110,14 @@ draftsRouter.post('/upload', async (req, res) => {
   const { caseId, sourceType, filename, mimeType, dataBase64, text } = req.body || {};
   if (!dataBase64) return res.status(400).json({ error: 'الملف مطلوب' });
   const buf = Buffer.from(String(dataBase64), 'base64');
-  if (buf.length > 4 * 1024 * 1024) return res.status(413).json({ error: 'الحد الأقصى ٤ ميجا' });
+  if (!buf.length) return res.status(400).json({ error: 'الملف فاضي' });
+  const sniff = sniffFile(buf);
+  if (sniff.kind === 'unknown') return res.status(415).json({ error: 'نوع الملف مش مسموح — صور (PNG/JPG/WEBP) أو تسجيل صوتي بس' });
+  const cap = sniff.kind === 'image' ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
+  if (buf.length > cap) return res.status(413).json({ error: `الحد الأقصى ${Math.round(cap / (1024 * 1024))} ميجا` });
   const office = await Office.findById(req.user.officeId);
   const media = await Media.create({
-    officeId: office._id, filename: filename || 'decision', mimeType: mimeType || 'application/octet-stream', size: buf.length, data: buf,
+    officeId: office._id, filename: asString(filename, 120) || 'decision', mimeType: sniff.type, size: buf.length, data: buf,
   });
   const caseDoc = caseId ? await Case.findOne({ _id: caseId, officeId: office._id }) : null;
   const payload = await createDraftFromText({
@@ -120,14 +129,14 @@ draftsRouter.post('/upload', async (req, res) => {
   res.status(payload.unmatched ? 200 : 201).json(payload);
 });
 
-draftsRouter.post('/:id/approve', async (req, res) => {
+draftsRouter.post('/:id/approve', objectIdParam('id'), async (req, res) => {
   const draft = await DecisionDraft.findOne({ _id: req.params.id, officeId: req.user.officeId });
   if (!draft) return res.status(404).json({ error: 'المسودة غير موجودة' });
   if (draft.status === 'sent') return res.status(409).json({ error: 'اتبعتت بالفعل' });
 
   const office = await Office.findById(req.user.officeId);
   const caseDoc = draft.caseId ? await Case.findOne({ _id: draft.caseId, officeId: office._id }) : null;
-  const client = draft.clientId ? await Client.findById(draft.clientId) : null;
+  const client = draft.clientId ? await Client.findOne({ _id: draft.clientId, officeId: office._id }) : null;
 
   const body = (req.body || {});
   const result = body.result ?? draft.extracted?.result;

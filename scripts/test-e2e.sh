@@ -25,7 +25,9 @@ D=$(curl -s -X POST $BASE/api/drafts/intake -H "$AUTH" -H 'Content-Type: applica
 echo "   extracted: $(echo "$D" | jq -c '.draft.extracted | {decisionType,nextDate,caseNumber,confidence}')"
 
 echo "== 4) رفع صورة قرار → مسودة"
-B64=$(printf 'fake-image-bytes' | base64 -w0)
+# صورة PNG حقيقية 1x1 — الفحص بقى بيتأكد من البايتات نفسها
+printf '\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0a\x49\x44\x41\x54\x78\x9c\x63\x00\x01\x00\x00\x05\x00\x01\x0d\x0a\x2d\xb4\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82' > /tmp/e2e.png
+B64=$(base64 -w0 /tmp/e2e.png)
 U=$(curl -s -X POST $BASE/api/drafts/upload -H "$AUTH" -H 'Content-Type: application/json' \
  -d "{\"caseId\":\"$CASE_ID\",\"sourceType\":\"image\",\"filename\":\"decision.png\",\"mimeType\":\"image/png\",\"dataBase64\":\"$B64\",\"text\":\"صورة قرار: حجزت المحكمة القضية للحكم بجلسة 20/2/2027\"}")
 echo "   media: $(echo "$U" | jq -r '.draft.mediaUrl')  decision: $(echo "$U" | jq -r '.draft.extracted.decisionType')"

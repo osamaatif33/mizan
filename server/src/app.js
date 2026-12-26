@@ -12,12 +12,17 @@ import { webhookRouter } from './routes/webhook.js';
 import { chatRouter } from './routes/chat.js';
 import { mediaRouter } from './routes/media.js';
 import { assistantRouter } from './routes/assistant.js';
+import { securityHeaders, globalLimiter } from './middleware/security.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(cors());
+  app.use('/api', globalLimiter);
   app.use(express.json({ limit: '2mb' }));
 
   app.get('/api/health', (req, res) => res.json({ ok: true, service: 'mizan', ts: new Date().toISOString() }));
@@ -32,6 +37,15 @@ export function createApp() {
   app.use('/api/media', mediaRouter);
   app.use('/api/assistant', assistantRouter);
   app.use('/webhook', webhookRouter);
+
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://mizan-9vjd.onrender.com/sitemap.xml\n');
+  });
+  app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml').send(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://mizan-9vjd.onrender.com/</loc><changefreq>weekly</changefreq></url>\n</urlset>\n'
+    );
+  });
 
   const dist = path.resolve(__dirname, '../../web/dist');
   app.use(express.static(dist));

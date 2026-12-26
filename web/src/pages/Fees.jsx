@@ -28,7 +28,7 @@ export default function Fees() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">الأتعاب</h1>
-        <p className="mt-1 text-sm text-ink-700/60">تذكير الموكل بضغطة واحدة على واتساب.</p>
+        <p className="mt-1 text-sm text-ink-700/75">تذكير الموكل بضغطة واحدة على واتساب.</p>
       </div>
       {note && <div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">{note}</div>}
 
@@ -57,7 +57,7 @@ export default function Fees() {
                     {f.state === 'paid' ? 'مدفوعة' : f.state === 'overdue' ? 'متأخرة' : 'مستحقة'}
                   </span>
                 </td>
-                <td className="hidden px-4 py-3 text-ink-700/60 md:table-cell">{f.remindersSent}</td>
+                <td className="hidden px-4 py-3 text-ink-700/75 md:table-cell">{f.remindersSent}</td>
                 <td className="px-4 py-3">
                   {f.state !== 'paid' && (
                     <div className="flex gap-2">
@@ -68,7 +68,7 @@ export default function Fees() {
                 </td>
               </tr>
             ))}
-            {fees.length === 0 && <tr><td colSpan="7" className="px-4 py-8 text-center text-ink-700/50">مفيش أتعاب مسجّلة.</td></tr>}
+            {fees.length === 0 && <tr><td colSpan="7" className="px-4 py-8 text-center text-ink-700/70">مفيش أتعاب مسجّلة.</td></tr>}
           </tbody>
         </table></div>
       </div>

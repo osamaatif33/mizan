@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { Client } from '../models/Client.js';
 import { Case } from '../models/Case.js';
 import { requireAuth } from '../middleware/auth.js';
+import { objectIdParam } from '../middleware/validate.js';
 
 export const clientsRouter = express.Router();
 clientsRouter.use(requireAuth);
@@ -24,7 +25,7 @@ clientsRouter.post('/', async (req, res) => {
   res.status(201).json(client);
 });
 
-clientsRouter.patch('/:id', async (req, res) => {
+clientsRouter.patch('/:id', objectIdParam('id'), async (req, res) => {
   const client = await Client.findOneAndUpdate(
     { _id: req.params.id, officeId: req.user.officeId },
     { $set: pick(req.body, ['name', 'phone', 'notes']) },

@@ -7,13 +7,13 @@ export const mockProvider = {
 
   async sendTemplate({ to, templateName, params = [], body }) {
     const id = `mock_${crypto.randomBytes(6).toString('hex')}`;
-    console.log(`[whatsapp:mock] template=${templateName} to=${to} params=${JSON.stringify(params)} id=${id}`);
+    console.log(`[whatsapp:mock] template=${templateName} to=***${String(to).slice(-3)} params=${params?.length || 0} id=${id}`);
     return { providerMessageId: id, status: 'sent', provider: 'mock', body: body || params.join(' | ') };
   },
 
   async sendText({ to, body }) {
     const id = `mock_${crypto.randomBytes(6).toString('hex')}`;
-    console.log(`[whatsapp:mock] text to=${to} body="${body}" id=${id}`);
+    console.log(`[whatsapp:mock] text to=***${String(to).slice(-3)} chars=${String(body || '').length} id=${id}`);
     return { providerMessageId: id, status: 'sent', provider: 'mock', body };
   },
 };

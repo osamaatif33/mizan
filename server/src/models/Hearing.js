@@ -12,4 +12,6 @@ const hearingSchema = new mongoose.Schema({
   source: { type: String, enum: ['voice', 'image', 'text', 'manual'], default: 'manual' },
 }, { timestamps: true });
 
+hearingSchema.index({ officeId: 1, caseId: 1, date: -1 });
+
 export const Hearing = mongoose.model('Hearing', hearingSchema);

@@ -1,18 +1,17 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, Suspense, useContext, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { io } from 'socket.io-client';
 import { api, getToken, setToken } from './api.js';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Cases from './pages/Cases.jsx';
-import CaseDetail from './pages/CaseDetail.jsx';
-import Approvals from './pages/Approvals.jsx';
-import Clients from './pages/Clients.jsx';
-import Fees from './pages/Fees.jsx';
-import Chat from './pages/Chat.jsx';
-import Assistant from './pages/Assistant.jsx';
-import Settings from './pages/Settings.jsx';
+const Dashboard = React.lazy(() => import('./pages/Dashboard.jsx'));
+const Cases = React.lazy(() => import('./pages/Cases.jsx'));
+const CaseDetail = React.lazy(() => import('./pages/CaseDetail.jsx'));
+const Approvals = React.lazy(() => import('./pages/Approvals.jsx'));
+const Clients = React.lazy(() => import('./pages/Clients.jsx'));
+const Fees = React.lazy(() => import('./pages/Fees.jsx'));
+const Chat = React.lazy(() => import('./pages/Chat.jsx'));
+const Assistant = React.lazy(() => import('./pages/Assistant.jsx'));
+const Settings = React.lazy(() => import('./pages/Settings.jsx'));
 
 const AuthContext = createContext(null);
 const SocketContext = createContext(null);
@@ -43,12 +42,18 @@ export default function App() {
 
   useEffect(() => {
     if (!session.user) return;
-    const s = io('/', { auth: { token: getToken() } });
-    s.on('draft:new', (p) => pushToast({ kind: 'info', text: `قرار جديد من واتساب${p?.clientName ? ' — ' + p.clientName : ''}` }));
-    s.on('reminder:hearing', (p) => pushToast({ kind: 'warn', text: `جلسة قريبة: ${p.caseNumber} — ${p.when}` }));
-    s.on('client:message', (p) => pushToast({ kind: 'info', text: `رسالة من ${p.clientName}` }));
-    setSocket(s);
-    return () => s.disconnect();
+    let s = null;
+    let disposed = false;
+    (async () => {
+      const { io } = await import('socket.io-client');
+      if (disposed) return;
+      s = io('/', { auth: { token: getToken() } });
+      s.on('draft:new', (p) => pushToast({ kind: 'info', text: `قرار جديد من واتساب${p?.clientName ? ' — ' + p.clientName : ''}` }));
+      s.on('reminder:hearing', (p) => pushToast({ kind: 'warn', text: `جلسة قريبة: ${p.caseNumber} — ${p.when}` }));
+      s.on('client:message', (p) => pushToast({ kind: 'info', text: `رسالة من ${p.clientName}` }));
+      setSocket(s);
+    })();
+    return () => { disposed = true; s?.disconnect(); };
   }, [session.user]);
 
   const login = async (payload, mode) => {
@@ -76,6 +81,7 @@ export default function App() {
         ) : (
           <>
             <Layout>
+              <Suspense fallback={<div className="py-10 text-center text-sm text-ink-700/70">جارٍ التحميل…</div>}>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/assistant" element={<Assistant />} />
@@ -88,6 +94,7 @@ export default function App() {
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/" />} />
               </Routes>
+              </Suspense>
             </Layout>
             <div className="fixed bottom-4 left-4 z-50 space-y-2">
               {toasts.map((t) => (

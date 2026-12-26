@@ -141,7 +141,7 @@ export default function VoiceRecorder({ caseId, onResult }) {
           <button type="button" onClick={start} className="btn-primary gap-2">
             <span className="text-base">🎙</span> سجّل قرار الجلسة
           </button>
-          <span className="text-xs text-ink-700/60">اضغط، اتكلم، وبعدين «إيقاف وحلّل» — التسجيل بيتبعت للسيرفر على طول.</span>
+          <span className="text-xs text-ink-700/75">اضغط، اتكلم، وبعدين «إيقاف وحلّل» — التسجيل بيتبعت للسيرفر على طول.</span>
         </div>
       )}
 

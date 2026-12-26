@@ -38,7 +38,7 @@ export default function Assistant() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">مساعد المكتب</h1>
-        <p className="mt-1 text-sm text-ink-700/60">اسأل بالعربي الطبيعي — المساعد بيقرأ من قضايا مكتبك وموكلينك وجلساتك وقراراتك، مش من أي حاجة برّه.</p>
+        <p className="mt-1 text-sm text-ink-700/75">اسأل بالعربي الطبيعي — المساعد بيقرأ من قضايا مكتبك وموكلينك وجلساتك وقراراتك، مش من أي حاجة برّه.</p>
       </div>
 
       <div className="card overflow-hidden">
@@ -72,7 +72,7 @@ export default function Assistant() {
 
           {busy && (
             <div className="flex justify-end">
-              <div className="rounded-2xl border border-sand-200 bg-white px-4 py-3 text-sm text-ink-700/60">بيدور في ملفات المكتب…</div>
+              <div className="rounded-2xl border border-sand-200 bg-white px-4 py-3 text-sm text-ink-700/75">بيدور في ملفات المكتب…</div>
             </div>
           )}
         </div>

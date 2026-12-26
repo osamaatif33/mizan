@@ -25,7 +25,7 @@ export default function Clients() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">الموكلين</h1>
-        <p className="mt-1 text-sm text-ink-700/60">{clients.length} موكل مسجّل.</p>
+        <p className="mt-1 text-sm text-ink-700/75">{clients.length} موكل مسجّل.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -49,10 +49,10 @@ export default function Clients() {
                   <td className="px-4 py-3 font-bold">{c.name}</td>
                   <td className="px-4 py-3 text-ink-700/70">+{c.phone}</td>
                   <td className="px-4 py-3">{c.caseCount}</td>
-                  <td className="px-4 py-3 text-ink-700/60">{c.notes || '—'}</td>
+                  <td className="px-4 py-3 text-ink-700/75">{c.notes || '—'}</td>
                 </tr>
               ))}
-              {clients.length === 0 && <tr><td colSpan="4" className="px-4 py-8 text-center text-ink-700/50">مفيش موكلين بعد.</td></tr>}
+              {clients.length === 0 && <tr><td colSpan="4" className="px-4 py-8 text-center text-ink-700/70">مفيش موكلين بعد.</td></tr>}
             </tbody>
           </table></div>
         </div>

@@ -8,17 +8,21 @@ import { Fee } from '../models/Fee.js';
 import { MessageLog } from '../models/MessageLog.js';
 import { requireAuth } from '../middleware/auth.js';
 import { normalizePhone } from './clients.js';
+import { asEnum, asString, isObjectId, objectIdParam } from '../middleware/validate.js';
+
+const escapeRegex = (s = '') => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const casesRouter = express.Router();
 casesRouter.use(requireAuth);
 
 casesRouter.get('/', async (req, res) => {
   const filter = { officeId: req.user.officeId };
-  if (req.query.status) filter.status = req.query.status;
+  const status = asEnum(req.query.status, ['active', 'won', 'lost', 'closed']);
+  if (status) filter.status = status;
   if (req.query.q) {
     filter.$or = [
-      { title: new RegExp(String(req.query.q), 'i') },
-      { caseNumber: new RegExp(String(req.query.q), 'i') },
+      { title: new RegExp(escapeRegex(asString(req.query.q, 80)), 'i') },
+      { caseNumber: new RegExp(escapeRegex(asString(req.query.q, 80)), 'i') },
     ];
   }
   const cases = await Case.find(filter).populate('clientId', 'name phone').sort({ nextHearingAt: 1, createdAt: -1 }).lean();
@@ -57,7 +61,7 @@ casesRouter.post('/', async (req, res) => {
   res.status(201).json(await doc.populate('clientId', 'name phone'));
 });
 
-casesRouter.get('/:id', async (req, res) => {
+casesRouter.get('/:id', objectIdParam('id'), async (req, res) => {
   const doc = await Case.findOne({ _id: req.params.id, officeId: req.user.officeId }).populate('clientId', 'name phone notes');
   if (!doc) return res.status(404).json({ error: 'القضية غير موجودة' });
   const [hearings, drafts, fees, messages] = await Promise.all([
@@ -69,7 +73,7 @@ casesRouter.get('/:id', async (req, res) => {
   res.json({ case: doc, hearings, drafts, fees, messages });
 });
 
-casesRouter.patch('/:id', async (req, res) => {
+casesRouter.patch('/:id', objectIdParam('id'), async (req, res) => {
   const allowed = ['title', 'court', 'type', 'status', 'opposingParty', 'notes', 'nextHearingAt'];
   const update = {};
   for (const k of allowed) if (req.body?.[k] !== undefined) update[k] = req.body[k];
@@ -78,7 +82,7 @@ casesRouter.patch('/:id', async (req, res) => {
   res.json(doc);
 });
 
-casesRouter.post('/:id/hearings', async (req, res) => {
+casesRouter.post('/:id/hearings', objectIdParam('id'), async (req, res) => {
   const { date, court, purpose } = req.body || {};
   if (!date) return res.status(400).json({ error: 'تاريخ الجلسة مطلوب' });
   const doc = await Case.findOne({ _id: req.params.id, officeId: req.user.officeId });

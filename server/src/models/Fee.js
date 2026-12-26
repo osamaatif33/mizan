@@ -13,4 +13,6 @@ const feeSchema = new mongoose.Schema({
   remindersSent: { type: Number, default: 0 },
 }, { timestamps: true });
 
+feeSchema.index({ officeId: 1, status: 1, dueDate: 1 });
+
 export const Fee = mongoose.model('Fee', feeSchema);

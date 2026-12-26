@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { Media } from '../models/Media.js';
 import { requireAuth } from '../middleware/auth.js';
+import { isObjectId } from '../middleware/validate.js';
 
 export const mediaRouter = express.Router();
 
@@ -20,11 +21,12 @@ mediaRouter.post('/', requireAuth, async (req, res) => {
   res.status(201).json({ id: media._id, url: `/api/media/${media._id}`, size: buf.length });
 });
 
-mediaRouter.get('/:id', async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).end();
-  const media = await Media.findById(req.params.id);
+mediaRouter.get('/:id', requireAuth, async (req, res) => {
+  if (!isObjectId(req.params.id)) return res.status(400).json({ error: 'معرّف غير صالح' });
+  const media = await Media.findOne({ _id: req.params.id, officeId: req.user.officeId });
   if (!media) return res.status(404).end();
   res.set('Content-Type', media.mimeType || 'application/octet-stream');
-  res.set('Cache-Control', 'private, max-age=3600');
+  res.set('Cache-Control', 'private, no-store');
+  res.set('X-Content-Type-Options', 'nosniff');
   res.send(media.data);
 });

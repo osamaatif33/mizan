@@ -88,7 +88,7 @@ export async function seedDemo() {
     createdBy: lawyer._id,
   });
 
-  console.log('seeded:', { email: DEMO_EMAIL, password: DEMO_PASSWORD, office: office.name });
+  console.log('seeded demo office for', DEMO_EMAIL);
   return { email: DEMO_EMAIL, password: DEMO_PASSWORD };
 }
 
