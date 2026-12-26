@@ -8,6 +8,9 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['owner', 'assistant'], default: 'owner' },
   phone: String,
   active: { type: Boolean, default: true },
+  failedLogins: { type: Number, default: 0 },
+  lockedUntil: Date,
+  lastLoginAt: Date,
 }, { timestamps: true });
 
 export const User = mongoose.model('User', userSchema);

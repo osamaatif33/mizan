@@ -5,11 +5,13 @@ BASE=http://localhost:4000
 j() { jq -c "$@"; }
 
 echo "== 0) تشغيل السيرفر"
+# اقفل أي سيرفر قديم على البورت
+(command -v fuser >/dev/null && fuser -k 4000/tcp >/dev/null 2>&1) || true; sleep 1
 (node server/dev-local.js > /tmp/e2e-server.log 2>&1 &)
 for i in $(seq 1 60); do sleep 1; curl -s $BASE/api/health | grep -q '"ok":true' && { echo "   up in ${i}s"; break; }; done
 
 echo "== 1) تسجيل الدخول"
-TOKEN=$(curl -s -X POST $BASE/api/auth/login -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
+TOKEN=$(curl -s -X POST $BASE/api/auth/token -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
 [ -n "$TOKEN" ] && echo "   ok" || { echo "   FAIL"; exit 1; }
 AUTH="Authorization: Bearer $TOKEN"
 
@@ -60,6 +62,8 @@ curl -s $BASE/api/stats -H "$AUTH" | jq -c '{counts, upcoming:[.upcomingHearings
 echo "== 11) حدود الأمان: بدون توكن"
 curl -s -o /dev/null -w "   /api/cases بدون توكن → %{http_code}\n" $BASE/api/cases
 echo "== 12) عزل المكاتب: مكتب تاني مش بيشوف القضايا"
-TOK2=$(curl -s -X POST $BASE/api/auth/register -H 'Content-Type: application/json' -d '{"officeName":"مكتب تاني","name":"محامي ٢","email":"other@mizan.app","password":"pass1234"}' | jq -r .token)
+TOK2MAIL="c$RANDOM@test.app"
+curl -s -o /dev/null -X POST $BASE/api/auth/register -H 'Content-Type: application/json' -d "{\"officeName\":\"مكتب ج\",\"name\":\"محامي ج\",\"email\":\"$TOK2MAIL\",\"password\":\"test1234\"}"
+TOK2=$(curl -s -X POST $BASE/api/auth/token -H 'Content-Type: application/json' -d "{\"email\":\"$TOK2MAIL\",\"password\":\"test1234\"}" | jq -r .token)
 curl -s $BASE/api/cases -H "Authorization: Bearer $TOK2" | jq -c '{other_office_cases: length}'
 echo "DONE"

@@ -7,10 +7,12 @@ ok() { echo "   PASS: $1"; PASS=$((PASS+1)); }
 no() { echo "   FAIL: $1"; FAIL=$((FAIL+1)); }
 
 echo "== تشغيل السيرفر"
+# اقفل أي سيرفر قديم على البورت
+(command -v fuser >/dev/null && fuser -k 4000/tcp >/dev/null 2>&1) || true; sleep 1
 (node server/dev-local.js > /tmp/iso-server.log 2>&1 &)
 for i in $(seq 1 60); do sleep 1; curl -s $BASE/api/health | grep -q '"ok":true' && break; done
 
-TOKEN=$(curl -s -X POST $BASE/api/auth/login -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
+TOKEN=$(curl -s -X POST $BASE/api/auth/token -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
 A="Authorization: Bearer $TOKEN"
 AHMED=$(curl -s $BASE/api/clients -H "$A" | jq -r '.[] | select(.name=="أحمد سعيد") | ._id')
 MONA=$(curl -s $BASE/api/clients -H "$A" | jq -r '.[] | select(.name=="منى عبد الرحمن") | ._id')

@@ -7,12 +7,16 @@ ok() { echo "   PASS: $1"; PASS=$((PASS+1)); }
 no() { echo "   FAIL: $1"; FAIL=$((FAIL+1)); }
 chk() { if [ "$2" = "$3" ]; then ok "$1 ($3)"; else no "$1 — متوقع $3 وطلع $2"; fi; }
 
+# اقفل أي سيرفر قديم على البورت
+(command -v fuser >/dev/null && fuser -k 4000/tcp >/dev/null 2>&1) || true; sleep 1
 (node server/dev-local.js > /tmp/audit-server.log 2>&1 &)
 for i in $(seq 1 60); do sleep 1; curl -s $BASE/api/health | grep -q '"ok":true' && break; done
 
-TA=$(curl -s -X POST $BASE/api/auth/login -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
+TA=$(curl -s -X POST $BASE/api/auth/token -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
 A="Authorization: Bearer $TA"
-TB=$(curl -s -X POST $BASE/api/auth/register -H 'Content-Type: application/json' -d "{\"officeName\":\"مكتب ب\",\"name\":\"محامي ب\",\"email\":\"b$RANDOM@test.app\",\"password\":\"test1234\"}" | jq -r .token)
+BMAIL="b$RANDOM@test.app"
+curl -s -o /dev/null -X POST $BASE/api/auth/register -H 'Content-Type: application/json' -d "{\"officeName\":\"مكتب ب\",\"name\":\"محامي ب\",\"email\":\"$BMAIL\",\"password\":\"test1234\"}"
+TB=$(curl -s -X POST $BASE/api/auth/token -H 'Content-Type: application/json' -d "{\"email\":\"$BMAIL\",\"password\":\"test1234\"}" | jq -r .token)
 B="Authorization: Bearer $TB"
 
 echo "== ١) رؤوس الأمان"

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { getToken } from '../api.js';
+import { getCsrf } from '../api.js';
 
 const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
 const MAX_SECONDS = 180;
@@ -23,7 +23,7 @@ export default function VoiceRecorder({ caseId, onResult }) {
   const cancelledRef = useRef(false);
 
   useEffect(() => {
-    fetch('/api/drafts/transcriber', { headers: { Authorization: `Bearer ${getToken()}` } })
+    fetch('/api/drafts/transcriber', { credentials: 'same-origin' })
       .then((r) => r.json())
       .then(setTranscriber)
       .catch(() => {});
@@ -114,7 +114,8 @@ export default function VoiceRecorder({ caseId, onResult }) {
     const xhr = new XMLHttpRequest();
     const url = `/api/drafts/audio${caseId ? `?caseId=${encodeURIComponent(caseId)}` : ''}`;
     xhr.open('POST', url);
-    xhr.setRequestHeader('Authorization', `Bearer ${getToken()}`);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('X-CSRF-Token', getCsrf());
     xhr.setRequestHeader('Content-Type', blob.type || 'audio/webm');
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100)); };
     xhr.onload = () => {

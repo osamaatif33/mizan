@@ -1,6 +1,6 @@
 import React, { createContext, Suspense, useContext, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { api, getToken, setToken } from './api.js';
+import { api } from './api.js';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 const Dashboard = React.lazy(() => import('./pages/Dashboard.jsx'));
@@ -31,13 +31,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!getToken()) return setSession({ loading: false, user: null, office: null });
     api('/auth/me')
-      .then((data) => setSession({ loading: false, ...data }))
-      .catch(() => {
-        setToken(null);
-        setSession({ loading: false, user: null, office: null });
-      });
+      .then((data) => setSession({ loading: false, user: data.user, office: data.office }))
+      .catch(() => setSession({ loading: false, user: null, office: null }));
   }, []);
 
   useEffect(() => {
@@ -47,7 +43,7 @@ export default function App() {
     (async () => {
       const { io } = await import('socket.io-client');
       if (disposed) return;
-      s = io('/', { auth: { token: getToken() } });
+      s = io('/', { withCredentials: true });
       s.on('draft:new', (p) => pushToast({ kind: 'info', text: `قرار جديد من واتساب${p?.clientName ? ' — ' + p.clientName : ''}` }));
       s.on('reminder:hearing', (p) => pushToast({ kind: 'warn', text: `جلسة قريبة: ${p.caseNumber} — ${p.when}` }));
       s.on('client:message', (p) => pushToast({ kind: 'info', text: `رسالة من ${p.clientName}` }));
@@ -58,12 +54,11 @@ export default function App() {
 
   const login = async (payload, mode) => {
     const data = await api(mode === 'register' ? '/auth/register' : '/auth/login', { method: 'POST', body: payload });
-    setToken(data.token);
     setSession({ loading: false, user: data.user, office: data.office });
   };
 
-  const logout = () => {
-    setToken(null);
+  const logout = async () => {
+    try { await api('/auth/logout', { method: 'POST' }); } catch (e) {}
     setSession({ loading: false, user: null, office: null });
   };
 

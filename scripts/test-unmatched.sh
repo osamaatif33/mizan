@@ -6,10 +6,12 @@ PASS=0; FAIL=0
 ok() { echo "   PASS: $1"; PASS=$((PASS+1)); }
 no() { echo "   FAIL: $1"; FAIL=$((FAIL+1)); }
 
+# اقفل أي سيرفر قديم على البورت
+(command -v fuser >/dev/null && fuser -k 4000/tcp >/dev/null 2>&1) || true; sleep 1
 (node server/dev-local.js > /tmp/unmatched-server.log 2>&1 &)
 for i in $(seq 1 60); do sleep 1; curl -s $BASE/api/health | grep -q '"ok":true' && break; done
 
-TOKEN=$(curl -s -X POST $BASE/api/auth/login -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
+TOKEN=$(curl -s -X POST $BASE/api/auth/token -H 'Content-Type: application/json' -d '{"email":"demo@mizan.app","password":"demo1234"}' | jq -r .token)
 A="Authorization: Bearer $TOKEN"
 
 echo "== 0) عدد المسودات قبل"
@@ -41,7 +43,7 @@ echo "== 5) حالة التفريغ"
 curl -s "$BASE/api/drafts/transcriber" -H "$A" | jq -c .
 
 echo "== 6) تسجيل صوت بدون مفتاح — رسالة واضحة مش سبينر"
-head -c 20000 /dev/urandom > /tmp/fake.webm
+printf '\x1a\x45\xdf\xa3' > /tmp/fake.webm; head -c 20000 /dev/urandom >> /tmp/fake.webm
 AUD=$(curl -s -X POST "$BASE/api/drafts/audio" -H "$A" -H 'Content-Type: audio/webm' --data-binary @/tmp/fake.webm)
 echo "   $(echo "$AUD" | jq -c '{ok, needsKey, message}')"
 echo "$AUD" | jq -e '.needsKey == true' >/dev/null && ok "بيرجّع needsKey مع رسالة" || no "مفيش رسالة needsKey"

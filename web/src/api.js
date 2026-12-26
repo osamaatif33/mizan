@@ -1,24 +1,27 @@
-const TOKEN_KEY = 'mizan_token';
-
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
-}
-export function setToken(token) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+// الجلسة في كوكي HttpOnly — الـJS مش شايف التوكن. هنا بنقرا كوكي الـCSRF بس (مش سر) ونبعته مع أي طلب بيغيّر بيانات.
+export function getCsrf() {
+  const m = document.cookie.match(/(?:^|;\s*)mizan_csrf=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
 }
 
-export async function api(path, { method = 'GET', body, token } = {}) {
+export async function api(path, { method = 'GET', body } = {}) {
+  const mutating = method !== 'GET' && method !== 'HEAD';
   const res = await fetch(`/api${path}`, {
     method,
+    credentials: 'same-origin',
     headers: {
       'Content-Type': 'application/json',
-      ...(token || getToken() ? { Authorization: `Bearer ${token || getToken()}` } : {}),
+      ...(mutating ? { 'X-CSRF-Token': getCsrf() } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'حصل خطأ، جرّب تاني');
+  if (!res.ok) {
+    const err = new Error(data.error || 'حصل خطأ، جرّب تاني');
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
   return data;
 }
 

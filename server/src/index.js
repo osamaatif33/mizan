@@ -7,16 +7,23 @@ import { config } from './config.js';
 import { startReminders } from './services/reminders.js';
 import { User } from './models/User.js';
 import { seedDemo } from './seed.js';
+import { parseCookies, SESSION_COOKIE } from './middleware/auth.js';
+import { Session } from './models/Session.js';
 
 const app = createApp();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   try {
-    const token = socket.handshake.auth?.token;
+    const cookies = parseCookies(socket.handshake.headers?.cookie || '');
+    const token = cookies[SESSION_COOKIE] || socket.handshake.auth?.token;
     if (!token) return next(new Error('unauthorized'));
     const payload = jwt.verify(token, config.jwtSecret);
+    if (payload.jti) {
+      const alive = await Session.exists({ jti: payload.jti, revokedAt: null, expiresAt: { $gt: new Date() } });
+      if (!alive) return next(new Error('unauthorized'));
+    }
     socket.officeId = payload.officeId;
     return next();
   } catch {
