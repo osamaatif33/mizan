@@ -10,6 +10,6 @@
     "start": "node server/src/index.js",
     "seed": "node server/src/seed.js",
     "test:e2e": "bash scripts/test-e2e.sh",
-    "test:isolation": "bash scripts/test-isolation.sh"
+    "test:unmatched": "bash scripts/test-unmatched.sh"
   }
 }

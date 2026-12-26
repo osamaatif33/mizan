@@ -8,6 +8,7 @@ import { Office } from '../models/Office.js';
 import { Media } from '../models/Media.js';
 import { requireAuth } from '../middleware/auth.js';
 import { createDraftFromText } from '../services/intake.js';
+import { transcribeAudio, transcriberStatus } from '../services/transcribe.js';
 import { providerFor } from '../services/whatsapp/index.js';
 import { buildClientMessage, formatArabicDate } from '../services/extract.js';
 
@@ -41,8 +42,63 @@ draftsRouter.post('/intake', async (req, res) => {
     createdBy: req.user.id,
     io: req.app.get('io'),
   });
-  res.status(201).json(payload);
+  res.status(payload.unmatched ? 200 : 201).json(payload);
 });
+
+// حالة التفريغ: الواجهة بتعرف منه إذا كان التسجيل هيتفرّغ فعلاً ولا محتاج مفتاح
+draftsRouter.get('/transcriber', (req, res) => res.json(transcriberStatus()));
+
+// تسجيل صوت من المتصفح: بنستقبل الصوت خام (audio/*) وبنفرّغه وبنعمل مسودة على طول
+draftsRouter.post(
+  '/audio',
+  express.raw({ type: ['audio/*', 'application/octet-stream'], limit: '25mb' }),
+  async (req, res) => {
+    const buffer = Buffer.isBuffer(req.body) ? req.body : null;
+    if (!buffer || !buffer.length) return res.status(400).json({ error: 'مفيش صوت وصل' });
+
+    const office = await Office.findById(req.user.officeId);
+    const caseId = req.query.caseId || req.body?.caseId;
+    const caseDoc = caseId ? await Case.findOne({ _id: caseId, officeId: office._id }) : null;
+    const mimeType = req.headers['content-type'] || 'audio/webm';
+
+    const media = await Media.create({
+      officeId: office._id,
+      filename: `recording-${Date.now()}.webm`,
+      mimeType,
+      size: buffer.length,
+      data: buffer,
+    });
+
+    const tr = await transcribeAudio({ buffer, mimeType });
+    if (!tr.ok) {
+      return res.status(200).json({
+        ok: false,
+        reason: tr.reason,
+        needsKey: tr.reason === 'no-key',
+        message:
+          tr.reason === 'no-key'
+            ? 'التسجيل اترفع، بس التفريغ الصوتي مش مفعّل على السيرفر. محتاج مفتاح OpenAI — أول ما يتحط في الإعدادات هيتفرّغ تلقائيًا.'
+            : tr.reason === 'empty-transcript'
+            ? 'التسجيل وصل بس مفيش كلام واضح فيه — جرّب تسجل تاني.'
+            : `التفريغ فشل (${tr.message || tr.reason}). جرّب تاني أو اكتب النص يدويًا.`,
+        mediaUrl: `/api/media/${media._id}`,
+      });
+    }
+
+    const payload = await createDraftFromText({
+      office,
+      caseDoc,
+      text: tr.text,
+      transcript: tr.text,
+      sourceType: 'voice',
+      mediaUrl: `/api/media/${media._id}`,
+      createdBy: req.user.id,
+      io: req.app.get('io'),
+    });
+
+    res.status(payload.unmatched ? 200 : 201).json({ ok: true, transcript: tr.text, mediaUrl: `/api/media/${media._id}`, ...payload });
+  },
+);
 
 // رفع قرار الجلسة (صورة أو فويس نوت) مع نص اختياري (تفريغ)
 draftsRouter.post('/upload', async (req, res) => {
@@ -61,7 +117,7 @@ draftsRouter.post('/upload', async (req, res) => {
     mediaUrl: `/api/media/${media._id}`,
     createdBy: req.user.id, io: req.app.get('io'),
   });
-  res.status(201).json(payload);
+  res.status(payload.unmatched ? 200 : 201).json(payload);
 });
 
 draftsRouter.post('/:id/approve', async (req, res) => {

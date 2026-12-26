@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api, formatDate, formatShort } from '../api.js';
 import { useSocket } from '../App.jsx';
+import VoiceRecorder from '../components/VoiceRecorder.jsx';
 
 const SOURCE_LABEL = { voice: 'فويس نوت', image: 'صورة قرار', text: 'رسالة نصية' };
 
@@ -14,6 +15,7 @@ export default function Approvals() {
   const [intakeNote, setIntakeNote] = useState('');
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [file, setFile] = useState(null);
+  const [unmatched, setUnmatched] = useState(null);
   const socket = useSocket();
 
   const load = async () => {
@@ -31,7 +33,9 @@ export default function Approvals() {
     setIntakeBusy(true);
     setIntakeNote('');
     try {
-      await api('/drafts/intake', { method: 'POST', body: { caseId: intake.caseId || undefined, text: intake.text, sourceType: 'voice' } });
+      const res = await api('/drafts/intake', { method: 'POST', body: { caseId: intake.caseId || undefined, text: intake.text, sourceType: 'voice' } });
+      if (res.unmatched) { setUnmatched({ ...res, text: intake.text }); return; }
+      setUnmatched(null);
       setIntake({ caseId: '', text: '' });
       setIntakeNote('وصل قرار جديد وتحوّل لمسودة تحت');
       load();
@@ -84,6 +88,34 @@ export default function Approvals() {
     }
   };
 
+  const onVoice = (data) => {
+    if (data.unmatched) { setUnmatched({ ...data, text: data.transcript }); setIntakeNote(''); return; }
+    setUnmatched(null);
+    setIntakeNote('التسجيل اتحوّل لنص واتعمل مسودة — راجعها تحت');
+    load();
+  };
+
+  const linkToCase = async (caseId) => {
+    if (!unmatched) return;
+    setIntakeBusy(true);
+    setIntakeNote('');
+    try {
+      const res = await api('/drafts/intake', {
+        method: 'POST',
+        body: { caseId, text: unmatched.transcript || unmatched.text || '', sourceType: 'voice' },
+      });
+      if (res.unmatched) { setIntakeNote(res.message || 'القضية لسه مش متطابقة'); return; }
+      setUnmatched(null);
+      setIntake({ caseId: '', text: '' });
+      setIntakeNote('اتربطت بالقضية واتعملت مسودة تحت');
+      load();
+    } catch (err) {
+      setIntakeNote(err.message);
+    } finally {
+      setIntakeBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div>
@@ -110,16 +142,55 @@ export default function Approvals() {
               placeholder="مثال: النهاردة في محكمة الزقازيق، القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة" />
           </div>
         </div>
+        <VoiceRecorder caseId={intake.caseId} onResult={onVoice} />
+
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn-primary" disabled={intakeBusy}>{intakeBusy ? 'جارٍ التحليل…' : 'حلّل واعمل مسودة'}</button>
+          <button className="btn-primary" disabled={intakeBusy}>{intakeBusy ? 'جارٍ التحليل…' : 'حلّل النص واعمل مسودة'}</button>
           <label className="btn-ghost cursor-pointer">
-            <input type="file" className="hidden" accept="image/*,audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-            {file ? `ملف: ${file.name.slice(0, 24)}` : 'أو ارفع صورة قرار / فويس نوت'}
+            <input type="file" className="hidden" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+            {file ? `ملف: ${file.name.slice(0, 24)}` : 'أو ارفع صورة قرار'}
           </label>
           {file && <button type="button" className="btn-ghost" onClick={sendUpload} disabled={intakeBusy}>ارفع واعمل مسودة</button>}
           {intakeNote && <span className="text-xs font-semibold text-emerald-700">{intakeNote}</span>}
         </div>
       </form>
+
+      {unmatched && (
+        <div className="card space-y-3 border-amber-300 bg-amber-50/70 p-5">
+          <div className="flex items-center gap-2">
+            <span className="text-lg">⚠️</span>
+            <h2 className="font-extrabold text-amber-900">القضية دي مش مسجلة عندك</h2>
+          </div>
+          <p className="text-sm leading-6 text-amber-900/80">
+            {unmatched.message} مفيش ربط تلقائي ولا استخراج وهمي — اختار القضية الصح من مكتبك أو ضيف قضية جديدة.
+          </p>
+          {unmatched.extracted?.caseNumber && (
+            <div className="rounded-xl border border-amber-200 bg-white/70 px-3 py-2 text-xs text-ink-700/80">
+              اللي اتقرأ من التسجيل: رقم القضية <b>{unmatched.extracted.caseNumber}</b>
+              {unmatched.extracted.court ? ` — ${unmatched.extracted.court}` : ''}
+              {unmatched.extracted.nextDate ? ` — موعد مقترح ${formatShort(unmatched.extracted.nextDate)}` : ''}
+            </div>
+          )}
+          {unmatched.suggestions?.length > 0 ? (
+            <>
+              <div className="text-xs font-bold text-ink-700">أقرب قضايا في مكتبك:</div>
+              <div className="flex flex-wrap gap-2">
+                {unmatched.suggestions.map((c) => (
+                  <button key={c._id} type="button" className="btn-ghost text-xs" disabled={intakeBusy} onClick={() => linkToCase(c._id)}>
+                    {c.caseNumber} — {c.title}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="text-xs text-ink-700/70">مفيش قضايا قريبة من الرقم ده في مكتبك.</div>
+          )}
+          <div className="flex flex-wrap gap-2 pt-1">
+            <a className="btn-gold text-xs" href="/cases">ضيف قضية جديدة</a>
+            <button type="button" className="btn-ghost text-xs" onClick={() => { setUnmatched(null); setIntakeNote(''); }}>إلغاء</button>
+          </div>
+        </div>
+      )}
 
       {error && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</div>}
       {loading && <div className="text-sm text-ink-700/60">جارٍ التحميل…</div>}
