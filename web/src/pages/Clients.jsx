@@ -39,7 +39,7 @@ export default function Clients() {
         </form>
 
         <div className="card overflow-hidden lg:col-span-2">
-          <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-right text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-right text-sm sm:min-w-[560px]">
             <thead className="bg-sand-100 text-xs text-ink-700/70">
               <tr><th className="px-4 py-3 font-bold">الاسم</th><th className="px-4 py-3 font-bold">واتساب</th><th className="px-4 py-3 font-bold">قضايا</th><th className="px-4 py-3 font-bold">ملاحظات</th></tr>
             </thead>

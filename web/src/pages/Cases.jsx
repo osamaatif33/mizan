@@ -43,13 +43,13 @@ export default function Cases() {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-right text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-right text-sm sm:min-w-[560px]">
           <thead className="bg-sand-100 text-xs text-ink-700/70">
             <tr>
               <th className="px-4 py-3 font-bold">رقم القضية</th>
               <th className="px-4 py-3 font-bold">العنوان</th>
-              <th className="px-4 py-3 font-bold">الموكل</th>
-              <th className="px-4 py-3 font-bold">المحكمة</th>
+              <th className="hidden px-4 py-3 font-bold md:table-cell">الموكل</th>
+              <th className="hidden px-4 py-3 font-bold md:table-cell">المحكمة</th>
               <th className="px-4 py-3 font-bold">الجلسة القادمة</th>
               <th className="px-4 py-3 font-bold">قرارات</th>
             </tr>
@@ -59,8 +59,8 @@ export default function Cases() {
               <tr key={c._id} className="border-t border-sand-200 hover:bg-sand-50">
                 <td className="px-4 py-3 font-bold">{c.caseNumber}</td>
                 <td className="px-4 py-3"><Link to={`/cases/${c._id}`} className="font-semibold hover:text-gold-500">{c.title}</Link></td>
-                <td className="px-4 py-3 text-ink-700/70">{c.clientId?.name}</td>
-                <td className="px-4 py-3 text-ink-700/70">{c.court}</td>
+                <td className="hidden px-4 py-3 text-ink-700/70 md:table-cell">{c.clientId?.name}</td>
+                <td className="hidden px-4 py-3 text-ink-700/70 md:table-cell">{c.court}</td>
                 <td className="px-4 py-3">{c.nextHearingAt ? formatShort(c.nextHearingAt) : '—'}</td>
                 <td className="px-4 py-3">{c.pendingDrafts ? <span className="badge bg-amber-100 text-amber-800">{c.pendingDrafts} بانتظار</span> : <span className="text-xs text-ink-700/40">—</span>}</td>
               </tr>

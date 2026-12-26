@@ -17,3 +17,8 @@ body { @apply bg-sand-50 text-ink-900; font-feature-settings: "kern"; }
 /* جداول الموبايل: منع كسر الأرقام والتواريخ جوه الخلايا */
 .card table th,
 .card table td { white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .card table th,
+  .card table td { padding-inline: .6rem; }
+}

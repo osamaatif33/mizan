@@ -33,15 +33,15 @@ export default function Fees() {
       {note && <div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">{note}</div>}
 
       <div className="card overflow-hidden">
-        <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-right text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-right text-sm sm:min-w-[560px]">
           <thead className="bg-sand-100 text-xs text-ink-700/70">
             <tr>
               <th className="px-4 py-3 font-bold">الموكل</th>
-              <th className="px-4 py-3 font-bold">القضية</th>
+              <th className="hidden px-4 py-3 font-bold md:table-cell">القضية</th>
               <th className="px-4 py-3 font-bold">المبلغ</th>
               <th className="px-4 py-3 font-bold">الاستحقاق</th>
               <th className="px-4 py-3 font-bold">الحالة</th>
-              <th className="px-4 py-3 font-bold">تذكيرات</th>
+              <th className="hidden px-4 py-3 font-bold md:table-cell">تذكيرات</th>
               <th className="px-4 py-3 font-bold"></th>
             </tr>
           </thead>
@@ -49,7 +49,7 @@ export default function Fees() {
             {fees.map((f) => (
               <tr key={f._id} className="border-t border-sand-200">
                 <td className="px-4 py-3 font-bold">{f.clientId?.name}</td>
-                <td className="px-4 py-3 text-ink-700/70">{f.caseId?.caseNumber}</td>
+                <td className="hidden px-4 py-3 text-ink-700/70 md:table-cell">{f.caseId?.caseNumber}</td>
                 <td className="px-4 py-3">{money(f.amount)} ج</td>
                 <td className="px-4 py-3">{formatShort(f.dueDate)}</td>
                 <td className="px-4 py-3">
@@ -57,7 +57,7 @@ export default function Fees() {
                     {f.state === 'paid' ? 'مدفوعة' : f.state === 'overdue' ? 'متأخرة' : 'مستحقة'}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-ink-700/60">{f.remindersSent}</td>
+                <td className="hidden px-4 py-3 text-ink-700/60 md:table-cell">{f.remindersSent}</td>
                 <td className="px-4 py-3">
                   {f.state !== 'paid' && (
                     <div className="flex gap-2">
