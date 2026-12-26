@@ -13,6 +13,7 @@ export default function Approvals() {
   const [intake, setIntake] = useState({ caseId: '', text: '' });
   const [intakeNote, setIntakeNote] = useState('');
   const [intakeBusy, setIntakeBusy] = useState(false);
+  const [file, setFile] = useState(null);
   const socket = useSocket();
 
   const load = async () => {
@@ -47,6 +48,42 @@ export default function Approvals() {
     return () => socket.off('draft:new', handler);
   }, [socket]);
 
+  const toBase64 = (f) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = reject;
+    r.readAsDataURL(f);
+  });
+
+  const sendUpload = async (e) => {
+    e.preventDefault();
+    if (!file) return;
+    setIntakeBusy(true);
+    setIntakeNote('');
+    try {
+      const dataBase64 = await toBase64(file);
+      await api('/drafts/upload', {
+        method: 'POST',
+        body: {
+          caseId: intake.caseId || undefined,
+          sourceType: file.type.startsWith('audio') ? 'voice' : 'image',
+          filename: file.name,
+          mimeType: file.type,
+          dataBase64,
+          text: intake.text,
+        },
+      });
+      setFile(null);
+      setIntake({ caseId: '', text: '' });
+      setIntakeNote('الملف اترفع واتعمل مسودة — راجعها تحت');
+      load();
+    } catch (err) {
+      setIntakeNote(err.message);
+    } finally {
+      setIntakeBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div>
@@ -73,8 +110,13 @@ export default function Approvals() {
               placeholder="مثال: النهاردة في محكمة الزقازيق، القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة" />
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button className="btn-primary" disabled={intakeBusy}>{intakeBusy ? 'جارٍ التحليل…' : 'حلّل واعمل مسودة'}</button>
+          <label className="btn-ghost cursor-pointer">
+            <input type="file" className="hidden" accept="image/*,audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+            {file ? `ملف: ${file.name.slice(0, 24)}` : 'أو ارفع صورة قرار / فويس نوت'}
+          </label>
+          {file && <button type="button" className="btn-ghost" onClick={sendUpload} disabled={intakeBusy}>ارفع واعمل مسودة</button>}
           {intakeNote && <span className="text-xs font-semibold text-emerald-700">{intakeNote}</span>}
         </div>
       </form>

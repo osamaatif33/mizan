@@ -8,6 +8,7 @@ const links = [
   { to: '/cases', label: 'القضايا', icon: '⚖' },
   { to: '/clients', label: 'الموكلين', icon: '☎' },
   { to: '/fees', label: 'الأتعاب', icon: '£' },
+  { to: '/chat', label: 'محادثات الموكلين', icon: '✉' },
   { to: '/settings', label: 'الإعدادات', icon: '⚙' },
 ];
 

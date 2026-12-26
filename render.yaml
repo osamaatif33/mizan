@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm --prefix web install && npm --prefix web run build && npm --prefix server install
+    buildCommand: npm run install:all && npm run build
     startCommand: node server/src/index.js
     healthCheckPath: /api/health
     envVars:
