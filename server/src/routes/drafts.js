@@ -5,6 +5,7 @@ import { Client } from '../models/Client.js';
 import { Hearing } from '../models/Hearing.js';
 import { MessageLog } from '../models/MessageLog.js';
 import { Office } from '../models/Office.js';
+import { Media } from '../models/Media.js';
 import { requireAuth } from '../middleware/auth.js';
 import { createDraftFromText } from '../services/intake.js';
 import { providerFor } from '../services/whatsapp/index.js';
@@ -39,6 +40,26 @@ draftsRouter.post('/intake', async (req, res) => {
     sourceType: sourceType || 'text',
     createdBy: req.user.id,
     io: req.app.get('io'),
+  });
+  res.status(201).json(payload);
+});
+
+// رفع قرار الجلسة (صورة أو فويس نوت) مع نص اختياري (تفريغ)
+draftsRouter.post('/upload', async (req, res) => {
+  const { caseId, sourceType, filename, mimeType, dataBase64, text } = req.body || {};
+  if (!dataBase64) return res.status(400).json({ error: 'الملف مطلوب' });
+  const buf = Buffer.from(String(dataBase64), 'base64');
+  if (buf.length > 4 * 1024 * 1024) return res.status(413).json({ error: 'الحد الأقصى ٤ ميجا' });
+  const office = await Office.findById(req.user.officeId);
+  const media = await Media.create({
+    officeId: office._id, filename: filename || 'decision', mimeType: mimeType || 'application/octet-stream', size: buf.length, data: buf,
+  });
+  const caseDoc = caseId ? await Case.findOne({ _id: caseId, officeId: office._id }) : null;
+  const payload = await createDraftFromText({
+    office, caseDoc, text: String(text || '').trim(),
+    sourceType: sourceType === 'voice' ? 'voice' : 'image',
+    mediaUrl: `/api/media/${media._id}`,
+    createdBy: req.user.id, io: req.app.get('io'),
   });
   res.status(201).json(payload);
 });

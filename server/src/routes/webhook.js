@@ -7,6 +7,8 @@ import { MessageLog } from '../models/MessageLog.js';
 import { config } from '../config.js';
 import { parseCloudWebhook } from '../services/whatsapp/index.js';
 import { createDraftFromText } from '../services/intake.js';
+import { answerClientQuestion } from '../services/clientAgent.js';
+import { providerFor } from '../services/whatsapp/index.js';
 
 export const webhookRouter = express.Router();
 
@@ -56,6 +58,24 @@ webhookRouter.post('/whatsapp', async (req, res) => {
           providerMessageId: msg.providerMessageId,
         });
         io?.to(`office:${office._id}`).emit('client:message', { clientName: client.name, text: msg.text });
+
+        // الوكيل بيرد من بيانات القضية، ولو السؤال حساس بيحوّله للمحامي
+        if (msg.text) {
+          const answer = await answerClientQuestion({ office, client, text: msg.text });
+          try {
+            const send = await providerFor(office).sendText({ to: client.phone, body: answer.reply });
+            await MessageLog.create({
+              officeId: office._id, clientId: client._id, direction: 'out', to: client.phone,
+              body: answer.reply, provider: send.provider, status: send.status, providerMessageId: send.providerMessageId,
+            });
+            io?.to(`office:${office._id}`).emit('chat:message', { clientId: client._id, body: answer.reply, direction: 'out' });
+          } catch (err) {
+            console.error('[clientAgent] reply failed', err.message);
+          }
+          if (answer.escalate) {
+            io?.to(`office:${office._id}`).emit('client:escalate', { clientName: client.name, text: msg.text, reason: answer.reason });
+          }
+        }
       }
     }
   } catch (err) {

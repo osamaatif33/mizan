@@ -9,6 +9,8 @@ import { draftsRouter } from './routes/drafts.js';
 import { feesRouter } from './routes/fees.js';
 import { statsRouter } from './routes/stats.js';
 import { webhookRouter } from './routes/webhook.js';
+import { chatRouter } from './routes/chat.js';
+import { mediaRouter } from './routes/media.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -25,6 +27,8 @@ export function createApp() {
   app.use('/api/drafts', draftsRouter);
   app.use('/api/fees', feesRouter);
   app.use('/api/stats', statsRouter);
+  app.use('/api/chat', chatRouter);
+  app.use('/api/media', mediaRouter);
   app.use('/webhook', webhookRouter);
 
   const dist = path.resolve(__dirname, '../../web/dist');
