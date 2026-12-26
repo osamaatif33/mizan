@@ -39,7 +39,7 @@ export default function Clients() {
         </form>
 
         <div className="card overflow-hidden lg:col-span-2">
-          <table className="w-full text-right text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-right text-sm">
             <thead className="bg-sand-100 text-xs text-ink-700/70">
               <tr><th className="px-4 py-3 font-bold">الاسم</th><th className="px-4 py-3 font-bold">واتساب</th><th className="px-4 py-3 font-bold">قضايا</th><th className="px-4 py-3 font-bold">ملاحظات</th></tr>
             </thead>
@@ -54,7 +54,7 @@ export default function Clients() {
               ))}
               {clients.length === 0 && <tr><td colSpan="4" className="px-4 py-8 text-center text-ink-700/50">مفيش موكلين بعد.</td></tr>}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
     </div>

@@ -33,7 +33,7 @@ export default function Fees() {
       {note && <div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">{note}</div>}
 
       <div className="card overflow-hidden">
-        <table className="w-full text-right text-sm">
+        <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-right text-sm">
           <thead className="bg-sand-100 text-xs text-ink-700/70">
             <tr>
               <th className="px-4 py-3 font-bold">الموكل</th>
@@ -70,7 +70,7 @@ export default function Fees() {
             ))}
             {fees.length === 0 && <tr><td colSpan="7" className="px-4 py-8 text-center text-ink-700/50">مفيش أتعاب مسجّلة.</td></tr>}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

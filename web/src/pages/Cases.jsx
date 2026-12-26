@@ -43,7 +43,7 @@ export default function Cases() {
       </div>
 
       <div className="card overflow-hidden">
-        <table className="w-full text-right text-sm">
+        <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-right text-sm">
           <thead className="bg-sand-100 text-xs text-ink-700/70">
             <tr>
               <th className="px-4 py-3 font-bold">رقم القضية</th>
@@ -69,7 +69,7 @@ export default function Cases() {
               <tr><td colSpan="6" className="px-4 py-8 text-center text-ink-700/50">مفيش قضايا مطابقة.</td></tr>
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {open && (
