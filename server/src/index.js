@@ -9,10 +9,11 @@ import { User } from './models/User.js';
 import { seedDemo } from './seed.js';
 import { parseCookies, SESSION_COOKIE } from './middleware/auth.js';
 import { Session } from './models/Session.js';
+import { APP_ORIGINS } from './middleware/security.js';
 
 const app = createApp();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+const io = new Server(server, { cors: { origin: APP_ORIGINS, credentials: true } });
 
 io.use(async (socket, next) => {
   try {

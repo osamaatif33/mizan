@@ -1,6 +1,17 @@
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
+// الأصول المسموح لها تكلّم الـ API والـ socket: الموقع المنشور + التطوير المحلي
+export const APP_ORIGINS = (process.env.APP_ORIGINS || 'https://mizan-9vjd.onrender.com,http://localhost:4000,http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+export function originCheck(origin, cb) {
+  if (!origin || APP_ORIGINS.includes(origin)) return cb(null, true);
+  return cb(null, false);
+}
+
 // رؤوس أمان: CSP مقفولة على نفس الدومين + خطوط جوجل، HSTS، منع التأطير، منع تخمين النوع
 export const securityHeaders = helmet({
   contentSecurityPolicy: {
@@ -11,7 +22,7 @@ export const securityHeaders = helmet({
       styleSrc: ["'self'", "'unsafe-inline'"],
       fontSrc: ["'self'", 'data:'],
       imgSrc: ["'self'", 'data:', 'blob:'],
-      connectSrc: ["'self'", 'wss:', 'https:'],
+      connectSrc: ["'self'", 'https://mizan-9vjd.onrender.com', 'wss://mizan-9vjd.onrender.com'],
       objectSrc: ["'none'"],
       frameAncestors: ["'none'"],
       baseUri: ["'self'"],

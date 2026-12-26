@@ -12,7 +12,7 @@ import { webhookRouter } from './routes/webhook.js';
 import { chatRouter } from './routes/chat.js';
 import { mediaRouter } from './routes/media.js';
 import { assistantRouter } from './routes/assistant.js';
-import { securityHeaders, globalLimiter } from './middleware/security.js';
+import { securityHeaders, globalLimiter, originCheck } from './middleware/security.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,7 +21,7 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(securityHeaders);
-  app.use(cors());
+  app.use(cors({ origin: originCheck, credentials: true }));
   app.use('/api', globalLimiter);
   app.use(express.json({ limit: '2mb' }));
 
