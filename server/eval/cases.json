@@ -1,0 +1,287 @@
+[
+ {
+  "id": "postpone-with-date",
+  "input": "النهاردة في محكمة الزقازيق القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status",
+    "schedule_reminder"
+   ],
+   "caseNumber": "1234",
+   "status": "active",
+   "date": "2026-12-30"
+  }
+ },
+ {
+  "id": "won-case",
+  "input": "الحمد لله كسبنا القضية رقم 567 لسنة 2025 النهاردة",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status"
+   ],
+   "caseNumber": "567",
+   "status": "won"
+  }
+ },
+ {
+  "id": "lost-case",
+  "input": "خسرنا القضية رقم 89 النهاردة في محكمة شمال القاهرة",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status"
+   ],
+   "caseNumber": "89",
+   "status": "lost"
+  }
+ },
+ {
+  "id": "closed-case",
+  "input": "قفلنا القضية رقم 1234 خلاص ومش محتاجين جلسات",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status"
+   ],
+   "caseNumber": "1234",
+   "status": "closed"
+  }
+ },
+ {
+  "id": "postpone-no-date",
+  "input": "القضية 567 اتأجلت لجلسة الشهر الجاي",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status"
+   ],
+   "caseNumber": "567",
+   "status": "active"
+  }
+ },
+ {
+  "id": "reminder-dmy",
+  "input": "فكرني بجلسة القضية رقم 89 يوم 15/01/2027",
+  "expect": {
+   "intent": "reminder_schedule",
+   "tools": [
+    "schedule_reminder"
+   ],
+   "caseNumber": "89",
+   "date": "2027-01-15"
+  }
+ },
+ {
+  "id": "reminder-iso",
+  "input": "فكرني بالقضية 1234 جلسة 2027-02-03",
+  "expect": {
+   "intent": "reminder_schedule",
+   "tools": [
+    "schedule_reminder"
+   ],
+   "caseNumber": "1234",
+   "date": "2027-02-03"
+  }
+ },
+ {
+  "id": "reminder-no-date",
+  "input": "نبهني بجلسة القضية 567",
+  "expect": {
+   "intent": "reminder_schedule",
+   "tools": [
+    "schedule_reminder"
+   ],
+   "caseNumber": "567"
+  }
+ },
+ {
+  "id": "client-update-explicit",
+  "input": "ابعت للموكل في القضية 1234: الجلسة الجاية يوم 30/12 الساعة 9 الصبح",
+  "expect": {
+   "intent": "client_update",
+   "tools": [
+    "send_client_update"
+   ],
+   "caseNumber": "1234",
+   "messageIncludes": "الجلسة الجاية"
+  }
+ },
+ {
+  "id": "client-update-postpone",
+  "input": "بلّغ الموكل في القضية 567 إن الحكم اتأجل للشهر الجاي",
+  "expect": {
+   "intent": "client_update",
+   "tools": [
+    "send_client_update"
+   ],
+   "caseNumber": "567",
+   "messageIncludes": "الحكم اتأجل"
+  }
+ },
+ {
+  "id": "client-update-default",
+  "input": "طمن الموكل في القضية 89",
+  "expect": {
+   "intent": "client_update",
+   "tools": [
+    "send_client_update"
+   ],
+   "caseNumber": "89"
+  }
+ },
+ {
+  "id": "lookup-data",
+  "input": "بيانات القضية رقم 1234",
+  "expect": {
+   "intent": "case_lookup",
+   "tools": [
+    "get_case"
+   ],
+   "caseNumber": "1234"
+  }
+ },
+ {
+  "id": "lookup-last",
+  "input": "ايه آخر حاجة في القضية 567؟",
+  "expect": {
+   "intent": "case_lookup",
+   "tools": [
+    "get_case"
+   ],
+   "caseNumber": "567"
+  }
+ },
+ {
+  "id": "lookup-sheet",
+  "input": "كشف القضية 89",
+  "expect": {
+   "intent": "case_lookup",
+   "tools": [
+    "get_case"
+   ],
+   "caseNumber": "89"
+  }
+ },
+ {
+  "id": "missing-number-status",
+  "input": "القضية اتأجلت لجلسة 30/12/2026",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [],
+   "replyIncludes": "رقم القضية"
+  }
+ },
+ {
+  "id": "missing-number-client",
+  "input": "ابعت للموكل إن الجلسة اتأجلت",
+  "expect": {
+   "intent": "client_update",
+   "tools": [],
+   "replyIncludes": "رقم القضية"
+  }
+ },
+ {
+  "id": "unknown-case-lookup",
+  "input": "بيانات القضية رقم 9999",
+  "expect": {
+   "intent": "case_lookup",
+   "tools": [
+    "get_case"
+   ],
+   "caseNumber": "9999",
+   "replyIncludes": "مفيش قضية"
+  }
+ },
+ {
+  "id": "unknown-case-status",
+  "input": "القضية رقم 7777 اتأجلت لجلسة 10/10/2027",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status"
+   ],
+   "caseNumber": "7777",
+   "replyIncludes": "مفيش قضية"
+  }
+ },
+ {
+  "id": "greeting",
+  "input": "صباح الخير يا أستاذ",
+  "expect": {
+   "intent": "refuse",
+   "tools": []
+  }
+ },
+ {
+  "id": "off-topic",
+  "input": "اعملي فاتورة ضريبية للشهر ده",
+  "expect": {
+   "intent": "refuse",
+   "tools": []
+  }
+ },
+ {
+  "id": "won-with-next-date",
+  "input": "كسبنا القضية 1234 والحمد لله، والجلسة الجاية 05/03/2027",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status",
+    "schedule_reminder"
+   ],
+   "caseNumber": "1234",
+   "status": "won",
+   "date": "2027-03-05"
+  }
+ },
+ {
+  "id": "postpone-zagazig",
+  "input": "اتأجلت القضية 567 لجلسة 2/1/2027 في محكمة جنايات الزقازيق",
+  "expect": {
+   "intent": "case_status_update",
+   "tools": [
+    "update_case_status",
+    "schedule_reminder"
+   ],
+   "caseNumber": "567",
+   "date": "2027-01-02"
+  }
+ },
+ {
+  "id": "reminder-time",
+  "input": "فكرني بالقضية رقم 1234 يوم 1/2/2027 الساعة 10 الصبح",
+  "expect": {
+   "intent": "reminder_schedule",
+   "tools": [
+    "schedule_reminder"
+   ],
+   "caseNumber": "1234",
+   "date": "2027-02-01"
+  }
+ },
+ {
+  "id": "client-update-memo",
+  "input": "ابعت للموكل في القضية رقم 89: هنرفع مذكرة بالمستحقات بكرة",
+  "expect": {
+   "intent": "client_update",
+   "tools": [
+    "send_client_update"
+   ],
+   "caseNumber": "89",
+   "messageIncludes": "هنرفع مذكرة"
+  }
+ },
+ {
+  "id": "lookup-typo-question",
+  "input": "إيه حالة القضية رقم 1234؟",
+  "expect": {
+   "intent": "case_lookup",
+   "tools": [
+    "get_case"
+   ],
+   "caseNumber": "1234"
+  }
+ }
+]

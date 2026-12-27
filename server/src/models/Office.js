@@ -13,6 +13,7 @@ const officeSchema = new mongoose.Schema({
   city: String,
   phone: String,
   plan: { type: String, default: 'trial' },
+  aiMonthlyCapUsd: { type: Number, default: 5 }, // سقف تكلفة الـ AI في الشهر لكل مكتب (دولار)
   whatsapp: { type: whatsappSchema, default: () => ({}) },
 }, { timestamps: true });
 

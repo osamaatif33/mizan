@@ -12,6 +12,8 @@ const Fees = React.lazy(() => import('./pages/Fees.jsx'));
 const Chat = React.lazy(() => import('./pages/Chat.jsx'));
 const Assistant = React.lazy(() => import('./pages/Assistant.jsx'));
 const Settings = React.lazy(() => import('./pages/Settings.jsx'));
+const Agent = React.lazy(() => import('./pages/Agent.jsx'));
+const Usage = React.lazy(() => import('./pages/Usage.jsx'));
 
 const AuthContext = createContext(null);
 const SocketContext = createContext(null);
@@ -80,6 +82,8 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/assistant" element={<Assistant />} />
+                <Route path="/agent" element={<Agent />} />
+                <Route path="/usage" element={<Usage />} />
                 <Route path="/cases" element={<Cases />} />
                 <Route path="/cases/:id" element={<CaseDetail />} />
                 <Route path="/approvals" element={<Approvals />} />

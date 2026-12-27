@@ -1,0 +1,1097 @@
+{
+ "ranAt": "2026-12-27T03:36:03.398Z",
+ "provider": "mock",
+ "commit": "748ad37",
+ "total": 25,
+ "passed": 25,
+ "failed": 0,
+ "successRate": 100,
+ "tokens": 1347,
+ "costUsd": 0,
+ "cases": [
+  {
+   "id": "postpone-with-date",
+   "input": "النهاردة في محكمة الزقازيق القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "status": "active",
+    "date": "2026-12-30"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ active. جدولت تذكير للقضية 1234 لسنة 2026 يوم ٣٠‏/١٢‏/٢٠٢٦.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "1234",
+      "status": "active",
+      "note": "النهاردة في محكمة الزقازيق القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "1234",
+      "date": "30/12/2026",
+      "note": "جلسة قادمة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 22,
+    "completionTokens": 92,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "won-case",
+   "input": "الحمد لله كسبنا القضية رقم 567 لسنة 2025 النهاردة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "567",
+    "status": "won"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ won.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "567",
+      "status": "won",
+      "note": "الحمد لله كسبنا القضية رقم 567 لسنة 2025 النهاردة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 13,
+    "completionTokens": 44,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lost-case",
+   "input": "خسرنا القضية رقم 89 النهاردة في محكمة شمال القاهرة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "89",
+    "status": "lost"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 89 لسنة 2026 لـ lost.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "89",
+      "status": "lost",
+      "note": "خسرنا القضية رقم 89 النهاردة في محكمة شمال القاهرة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 13,
+    "completionTokens": 44,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "closed-case",
+   "input": "قفلنا القضية رقم 1234 خلاص ومش محتاجين جلسات",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "1234",
+    "status": "closed"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ closed.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "1234",
+      "status": "closed",
+      "note": "قفلنا القضية رقم 1234 خلاص ومش محتاجين جلسات"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 11,
+    "completionTokens": 44,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "postpone-no-date",
+   "input": "القضية 567 اتأجلت لجلسة الشهر الجاي",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "567",
+    "status": "active"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ active.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "567",
+      "status": "active",
+      "note": "القضية 567 اتأجلت لجلسة الشهر الجاي"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 9,
+    "completionTokens": 42,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-dmy",
+   "input": "فكرني بجلسة القضية رقم 89 يوم 15/01/2027",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "89",
+    "date": "2027-01-15"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 89 لسنة 2026 يوم ١٥‏/١‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "89",
+      "date": "15/01/2027",
+      "note": "تذكير جلسة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 10,
+    "completionTokens": 37,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-iso",
+   "input": "فكرني بالقضية 1234 جلسة 2027-02-03",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-03"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ٣‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "1234",
+      "date": "2027-02-03",
+      "note": "تذكير جلسة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 9,
+    "completionTokens": 38,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-no-date",
+   "input": "نبهني بجلسة القضية 567",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 567 لسنة 2025 يوم ٢٨‏/١٢‏/٢٠٢٦.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "567",
+      "date": "28/12/2026",
+      "note": "تذكير جلسة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 6,
+    "completionTokens": 38,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-explicit",
+   "input": "ابعت للموكل في القضية 1234: الجلسة الجاية يوم 30/12 الساعة 9 الصبح",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "1234",
+    "messageIncludes": "الجلسة الجاية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل أحمد سعيد في القضية 1234 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "1234",
+      "message": "الجلسة الجاية يوم 30/12 الساعة 9 الصبح"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 17,
+    "completionTokens": 40,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-postpone",
+   "input": "بلّغ الموكل في القضية 567 إن الحكم اتأجل للشهر الجاي",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "567",
+    "messageIncludes": "الحكم اتأجل"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل منى عبد الرحمن في القضية 567 لسنة 2025.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "567",
+      "message": "الموكل في القضية 567 إن الحكم اتأجل للشهر الجاي"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 13,
+    "completionTokens": 43,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-default",
+   "input": "طمن الموكل في القضية 89",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل شركة الدلتا في القضية 89 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "89",
+      "message": "الموكل في القضية 89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 6,
+    "completionTokens": 35,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-data",
+   "input": "بيانات القضية رقم 1234",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة closed، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 6,
+    "completionTokens": 41,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-last",
+   "input": "ايه آخر حاجة في القضية 567؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 567 لسنة 2025 — قضية جنائية - تبديد: الحالة active، محكمة محكمة جنايات الزقازيق، الموكل منى عبد الرحمن.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 7,
+    "completionTokens": 41,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-sheet",
+   "input": "كشف القضية 89",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 89 لسنة 2026 — مطالبة بمستحقات توريد: الحالة lost، محكمة محكمة شمال القاهرة، الموكل شركة الدلتا.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 4,
+    "completionTokens": 38,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "missing-number-status",
+   "input": "القضية اتأجلت لجلسة 30/12/2026",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [],
+    "replyIncludes": "رقم القضية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "محتاج رقم القضية عشان أنفّذ الطلب. اكتبه كده: «القضية رقم 1234 …».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 8,
+    "completionTokens": 18,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "missing-number-client",
+   "input": "ابعت للموكل إن الجلسة اتأجلت",
+   "expect": {
+    "intent": "client_update",
+    "tools": [],
+    "replyIncludes": "رقم القضية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "محتاج رقم القضية عشان أنفّذ الطلب. اكتبه كده: «القضية رقم 1234 …».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 7,
+    "completionTokens": 18,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "unknown-case-lookup",
+   "input": "بيانات القضية رقم 9999",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "9999",
+    "replyIncludes": "مفيش قضية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "مفيش قضية بالرقم 9999 في مكتبك. راجع الرقم وجرب تاني.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "9999"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "9999"
+     },
+     "ok": false
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 6,
+    "completionTokens": 27,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "unknown-case-status",
+   "input": "القضية رقم 7777 اتأجلت لجلسة 10/10/2027",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "7777",
+    "replyIncludes": "مفيش قضية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "مفيش قضية بالرقم 7777 في مكتبك. راجع الرقم وجرب تاني.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "7777"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "7777",
+      "status": "active",
+      "note": "القضية رقم 7777 اتأجلت لجلسة 10/10/2027"
+     },
+     "ok": false
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "7777",
+      "date": "10/10/2027",
+      "note": "جلسة قادمة"
+     },
+     "ok": false
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 10,
+    "completionTokens": 71,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "greeting",
+   "input": "صباح الخير يا أستاذ",
+   "expect": {
+    "intent": "refuse",
+    "tools": []
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "refuse",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 5,
+    "completionTokens": 30,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "off-topic",
+   "input": "اعملي فاتورة ضريبية للشهر ده",
+   "expect": {
+    "intent": "refuse",
+    "tools": []
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "refuse",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 7,
+    "completionTokens": 30,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "won-with-next-date",
+   "input": "كسبنا القضية 1234 والحمد لله، والجلسة الجاية 05/03/2027",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "status": "won",
+    "date": "2027-03-05"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ won. جدولت تذكير للقضية 1234 لسنة 2026 يوم ٥‏/٣‏/٢٠٢٧.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "1234",
+      "status": "won",
+      "note": "كسبنا القضية 1234 والحمد لله، والجلسة الجاية 05/03/2027"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "1234",
+      "date": "05/03/2027",
+      "note": "جلسة قادمة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 14,
+    "completionTokens": 83,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "postpone-zagazig",
+   "input": "اتأجلت القضية 567 لجلسة 2/1/2027 في محكمة جنايات الزقازيق",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567",
+    "date": "2027-01-02"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ active. جدولت تذكير للقضية 567 لسنة 2025 يوم ٢‏/١‏/٢٠٢٧.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "567",
+      "status": "active",
+      "note": "اتأجلت القضية 567 لجلسة 2/1/2027 في محكمة جنايات الزقازيق"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "567",
+      "date": "02/01/2027",
+      "note": "جلسة قادمة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 15,
+    "completionTokens": 84,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-time",
+   "input": "فكرني بالقضية رقم 1234 يوم 1/2/2027 الساعة 10 الصبح",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-01"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ١‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "1234",
+      "date": "01/02/2027",
+      "note": "تذكير جلسة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 13,
+    "completionTokens": 38,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-memo",
+   "input": "ابعت للموكل في القضية رقم 89: هنرفع مذكرة بالمستحقات بكرة",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89",
+    "messageIncludes": "هنرفع مذكرة"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل شركة الدلتا في القضية 89 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "89",
+      "message": "هنرفع مذكرة بالمستحقات بكرة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 15,
+    "completionTokens": 37,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-typo-question",
+   "input": "إيه حالة القضية رقم 1234؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة won، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "mock",
+    "model": "mock",
+    "promptTokens": 7,
+    "completionTokens": 41,
+    "costUsd": 0,
+    "steps": 2,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

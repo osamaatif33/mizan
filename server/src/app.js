@@ -13,6 +13,7 @@ import { chatRouter } from './routes/chat.js';
 import { mediaRouter } from './routes/media.js';
 import { assistantRouter } from './routes/assistant.js';
 import { securityHeaders, globalLimiter, originCheck } from './middleware/security.js';
+import { aiRouter } from './routes/ai.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,6 +37,7 @@ export function createApp() {
   app.use('/api/chat', chatRouter);
   app.use('/api/media', mediaRouter);
   app.use('/api/assistant', assistantRouter);
+  app.use('/api/ai', aiRouter);
   app.use('/webhook', webhookRouter);
 
   app.get('/robots.txt', (req, res) => {

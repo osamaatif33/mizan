@@ -22,5 +22,7 @@ export const config = {
     ocr: process.env.AI_OCR || 'mock', // mock | openai
     openaiKey: process.env.OPENAI_API_KEY || '',
     model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    provider: process.env.AI_PROVIDER || 'mock', // mock | openai
+    monthlyCapUsd: Number(process.env.AI_MONTHLY_CAP_USD || 5),
   },
 };

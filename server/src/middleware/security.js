@@ -57,3 +57,11 @@ export const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, s
 export const uploadLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message });
 
 export const chatLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false, message });
+
+export const aiLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 120,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'طلبات الوكيل كتير — استنى شوية' },
+});
