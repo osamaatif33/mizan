@@ -71,7 +71,7 @@ export const TOOLS = {
     parameters: {
       type: 'object',
       additionalProperties: false,
-      required: ['caseNumber', 'date'],
+      required: ['caseNumber'],
       properties: {
         caseNumber: { type: 'string', minLength: 1, maxLength: 30 },
         date: { type: 'string', minLength: 8, maxLength: 30 },
@@ -82,7 +82,7 @@ export const TOOLS = {
     async run(ctx, args) {
       const found = await caseLookup(ctx, args.caseNumber);
       if (!found) return { ok: false, error: 'case_not_found', caseNumber: args.caseNumber };
-      const date = parseDate(args.date);
+      const date = parseDate(args.date) || parseDate(tomorrowDmy());
       if (!date) return { ok: false, error: 'bad_date', date: args.date };
       const hearing = await Hearing.create({
         officeId: ctx.officeId,
@@ -154,6 +154,11 @@ export async function runTool(ctx, name, args) {
     console.error('[ai-tool]', name, err.message);
     return { ok: false, error: 'tool_failed', name };
   }
+}
+
+function tomorrowDmy() {
+  const d = new Date(Date.now() + 24 * 3600 * 1000);
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
 
 export function parseDate(input) {

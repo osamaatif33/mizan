@@ -1,0 +1,214 @@
+{
+ "ranAt": "2026-12-27T07:43:30.103Z",
+ "provider": "remote:https://mizan-ai-3kxr.onrender.com",
+ "commit": "e077e19",
+ "total": 5,
+ "passed": 5,
+ "failed": 0,
+ "successRate": 100,
+ "tokens": 6076,
+ "costUsd": 0.000786,
+ "cases": [
+  {
+   "id": "client-update-default",
+   "input": "طمن الموكل في القضية 89",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل شركة الدلتا للتجارة في القضية 89 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "message": "أستاذنا الموكل العزيز، بنطمنك على سير القضية رقم 89 وشغالين عليها بكل اهتمام، وهنببلغك بأي جديد أول بأول.",
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1113,
+    "completionTokens": 144,
+    "costUsd": 0.000169,
+    "steps": 2,
+    "monthSpendUsd": 0.001867,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-data",
+   "input": "بيانات القضية رقم 1234",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة closed، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1121,
+    "completionTokens": 112,
+    "costUsd": 0.000157,
+    "steps": 2,
+    "monthSpendUsd": 0.002024,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-last",
+   "input": "ايه آخر حاجة في القضية 567؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 567 لسنة 2025 — قضية جنائية - تبديد: الحالة active، محكمة محكمة جنايات الزقازيق، الموكل منى عبد الرحمن.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1118,
+    "completionTokens": 128,
+    "costUsd": 0.000163,
+    "steps": 2,
+    "monthSpendUsd": 0.002187,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-sheet",
+   "input": "كشف القضية 89",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 89 لسنة 2026 — مطالبة بمستحقات توريد: الحالة lost، محكمة محكمة شمال القاهرة، الموكل شركة الدلتا للتجارة.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1104,
+    "completionTokens": 114,
+    "costUsd": 0.000156,
+    "steps": 2,
+    "monthSpendUsd": 0.002343,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "missing-number-status",
+   "input": "القضية اتأجلت لجلسة 30/12/2026",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [],
+    "replyKeywords": [
+     "رقم",
+     "قضية"
+    ]
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1027,
+    "completionTokens": 95,
+    "costUsd": 0.000141,
+    "steps": 2,
+    "monthSpendUsd": 0.002484,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

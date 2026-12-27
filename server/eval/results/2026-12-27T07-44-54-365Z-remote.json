@@ -1,0 +1,262 @@
+{
+ "ranAt": "2026-12-27T07:44:54.365Z",
+ "provider": "remote:https://mizan-ai-3kxr.onrender.com",
+ "commit": "e077e19",
+ "total": 5,
+ "passed": 5,
+ "failed": 0,
+ "successRate": 100,
+ "tokens": 6676,
+ "costUsd": 0.000906,
+ "cases": [
+  {
+   "id": "won-with-next-date",
+   "input": "كسبنا القضية 1234 والحمد لله، والجلسة الجاية 05/03/2027",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "status": "won",
+    "date": "2027-03-05"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ won. جدولت تذكير للقضية 1234 لسنة 2026 يوم ٥‏/٣‏/٢٠٢٧.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "1234",
+      "note": "كسبنا القضية والحمد لله",
+      "status": "won"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة جديدة بعد الحكم",
+      "date": "05/03/2027",
+      "caseNumber": "1234",
+      "replaceNext": true
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1232,
+    "completionTokens": 197,
+    "costUsd": 0.000202,
+    "steps": 2,
+    "monthSpendUsd": 0.003441,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "postpone-zagazig",
+   "input": "اتأجلت القضية 567 لجلسة 2/1/2027 في محكمة جنايات الزقازيق",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567",
+    "date": "2027-01-02"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ active. جدولت تذكير للقضية 567 لسنة 2025 يوم ٢‏/١‏/٢٠٢٧.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "567",
+      "note": "تم تأجيل القضية لجلسة جديدة في محكمة جنايات الزقازيق",
+      "status": "active"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة جديدة أمام محكمة جنايات الزقازيق",
+      "replaceNext": true,
+      "caseNumber": "567",
+      "date": "2/1/2027"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1244,
+    "completionTokens": 203,
+    "costUsd": 0.000206,
+    "steps": 2,
+    "monthSpendUsd": 0.003647,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-time",
+   "input": "فكرني بالقضية رقم 1234 يوم 1/2/2027 الساعة 10 الصبح",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-01"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ١‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "date": "2027-02-01",
+      "note": "جلسة الساعة 10 الصبح",
+      "replaceNext": true,
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1152,
+    "completionTokens": 138,
+    "costUsd": 0.00017,
+    "steps": 2,
+    "monthSpendUsd": 0.003817,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-memo",
+   "input": "ابعت للموكل في القضية رقم 89: هنرفع مذكرة بالمستحقات بكرة",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89",
+    "messageKeywords": [
+     "مذكرة"
+    ]
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل شركة الدلتا للتجارة في القضية 89 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "89",
+      "message": "استاذنا الفاضل، نحيطك علماً بأنه سيتم رفع مذكرة بالمستحقات غداً إن شاء الله. مع خالص التحية، مكتب ميزان للمحاماة."
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1140,
+    "completionTokens": 144,
+    "costUsd": 0.000172,
+    "steps": 2,
+    "monthSpendUsd": 0.003989,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-typo-question",
+   "input": "إيه حالة القضية رقم 1234؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة won، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1115,
+    "completionTokens": 111,
+    "costUsd": 0.000156,
+    "steps": 2,
+    "monthSpendUsd": 0.004145,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}
