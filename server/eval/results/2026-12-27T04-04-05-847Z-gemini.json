@@ -1,0 +1,270 @@
+{
+ "ranAt": "2026-12-27T04:04:05.847Z",
+ "provider": "gemini",
+ "commit": "7e2f35d",
+ "total": 6,
+ "passed": 3,
+ "failed": 3,
+ "successRate": 50,
+ "tokens": 7460,
+ "costUsd": 0.00099,
+ "cases": [
+  {
+   "id": "reminder-iso",
+   "input": "فكرني بالقضية 1234 جلسة 2027-02-03",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-03"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ٣‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "1234",
+      "replaceNext": true,
+      "date": "2027-02-03",
+      "note": "جلسة جديدة"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1140,
+    "completionTokens": 131,
+    "costUsd": 0.000166,
+    "steps": 2,
+    "monthSpendUsd": 0.000166,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-no-date",
+   "input": "نبهني بجلسة القضية 567",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": false,
+   "failed": [
+    "tool:schedule_reminder"
+   ],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "القضية 567 لسنة 2025 — قضية جنائية - تبديد: الحالة active، محكمة محكمة جنايات الزقازيق، الموكل منى عبد الرحمن.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1083,
+    "completionTokens": 124,
+    "costUsd": 0.000158,
+    "steps": 2,
+    "monthSpendUsd": 0.000324,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-explicit",
+   "input": "ابعت للموكل في القضية 1234: الجلسة الجاية يوم 30/12 الساعة 9 الصبح",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "1234",
+    "messageIncludes": "الجلسة الجاية"
+   },
+   "pass": false,
+   "failed": [
+    "message"
+   ],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل أحمد سعيد في القضية 1234 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "message": "مرحباً بك، نفيدكم بأن الجلسة القادمة في قضيتكم رقم 1234 مقررة يوم 30/12 الساعة 9 صباحاً. بالتوفيق.",
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1158,
+    "completionTokens": 155,
+    "costUsd": 0.000178,
+    "steps": 2,
+    "monthSpendUsd": 0.000502,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-postpone",
+   "input": "بلّغ الموكل في القضية 567 إن الحكم اتأجل للشهر الجاي",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "567",
+    "messageIncludes": "الحكم اتأجل"
+   },
+   "pass": false,
+   "failed": [
+    "tool:send_client_update",
+    "message"
+   ],
+   "got": {
+    "intent": "client_update",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": [],
+    "caseNumber": "567"
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1051,
+    "completionTokens": 120,
+    "costUsd": 0.000153,
+    "steps": 2,
+    "monthSpendUsd": 0.000655,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-default",
+   "input": "طمن الموكل في القضية 89",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل شركة الدلتا في القضية 89 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "89",
+      "message": "مرحباً، بنطمنك على سير قضيتك رقم 89 وإحنا متابعين كل خطوة فيها وبنبلغك بأي جديد أول بأول."
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1109,
+    "completionTokens": 141,
+    "costUsd": 0.000167,
+    "steps": 2,
+    "monthSpendUsd": 0.000822,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-data",
+   "input": "بيانات القضية رقم 1234",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة active، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1104,
+    "completionTokens": 144,
+    "costUsd": 0.000168,
+    "steps": 2,
+    "monthSpendUsd": 0.00099,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

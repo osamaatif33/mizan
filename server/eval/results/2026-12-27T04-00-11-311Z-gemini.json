@@ -1,0 +1,128 @@
+{
+ "ranAt": "2026-12-27T04:00:11.311Z",
+ "provider": "gemini",
+ "commit": "7e2f35d",
+ "total": 3,
+ "passed": 0,
+ "failed": 3,
+ "successRate": 0,
+ "tokens": 0,
+ "costUsd": 0,
+ "cases": [
+  {
+   "id": "postpone-with-date",
+   "input": "النهاردة في محكمة الزقازيق القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "status": "active",
+    "date": "2026-12-30"
+   },
+   "pass": false,
+   "failed": [
+    "intent",
+    "tool:update_case_status",
+    "tool:schedule_reminder",
+    "status",
+    "date"
+   ],
+   "got": {
+    "intent": "refuse",
+    "reply": "حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.",
+    "toolsUsed": [],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "costUsd": 0,
+    "steps": 0,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "won-case",
+   "input": "الحمد لله كسبنا القضية رقم 567 لسنة 2025 النهاردة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "567",
+    "status": "won"
+   },
+   "pass": false,
+   "failed": [
+    "intent",
+    "tool:update_case_status",
+    "status"
+   ],
+   "got": {
+    "intent": "refuse",
+    "reply": "حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.",
+    "toolsUsed": [],
+    "caseNumber": "567"
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "costUsd": 0,
+    "steps": 0,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lost-case",
+   "input": "خسرنا القضية رقم 89 النهاردة في محكمة شمال القاهرة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "89",
+    "status": "lost"
+   },
+   "pass": false,
+   "failed": [
+    "intent",
+    "tool:update_case_status",
+    "status"
+   ],
+   "got": {
+    "intent": "refuse",
+    "reply": "حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.",
+    "toolsUsed": [],
+    "caseNumber": "89"
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "costUsd": 0,
+    "steps": 0,
+    "monthSpendUsd": 0,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

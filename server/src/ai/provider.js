@@ -49,7 +49,12 @@ const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه �
 قواعد صارمة:
 - متخترعش أرقام قضايا أو تواريخ. لو رقم القضية مش موجود في كلام المحامي، متعملش أي أداة ورد إنك محتاج الرقم.
 - استخدم الأدوات المتاحة بدل ما تفترض بيانات.
-- ردودك مختصرة ومهنية، من غير حشو.`;
+- «اتأجلت» أو «حجزت للحكم» أو «جلسة جديدة»: نادِ update_case_status (status=active) + schedule_reminder (التاريخ + replaceNext=true) مع بعض.
+- «كسبنا» → update_case_status(status=won)، «خسرنا» → lost، «اتقفلت/انتهت» → closed.
+- لو فيه تاريخ جلسة جديد مع الحكم، ضيف schedule_reminder كمان.
+- «ابعت/بلّغ/طمن الموكل» → send_client_update برسالة عربية مهنية قصيرة.
+- سؤال عن بيانات قضية → get_case.
+- ردودك مختصرة ومهنية، من غير حشو، وكل الردود بالعربي المصري.`;
 
 async function chatRequest({ url, apiKey, missingKeyName, messages, tools, responseFormat, model }) {
   if (!apiKey) throw new ProviderError('missing_api_key', `${missingKeyName} مش متظبط`);

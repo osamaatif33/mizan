@@ -41,7 +41,11 @@ await Case.insertMany([
   { officeId: office._id, caseNumber: '89 لسنة 2026', title: 'مطالبة بمستحقات توريد', court: 'محكمة شمال القاهرة', clientId: clients[2]._id, lawyerId: user._id },
 ]);
 
-const cases = JSON.parse(await fs.readFile(path.join(__dirname, 'cases.json'), 'utf8'));
+const allCases = JSON.parse(await fs.readFile(path.join(__dirname, 'cases.json'), 'utf8'));
+const limit = Number(arg('limit', 0));
+const offset = Number(arg('offset', 0));
+const delayMs = Number(arg('delay', 0));
+const cases = limit > 0 ? allCases.slice(offset, offset + limit) : allCases.slice(offset);
 const isoDate = (value) => {
   const d = parseDate(value);
   if (!d) return null;
@@ -66,7 +70,8 @@ function score(result, expect) {
 }
 
 const rows = [];
-for (const item of cases) {
+for (const [i, item] of cases.entries()) {
+  if (i > 0 && delayMs) await new Promise((r) => setTimeout(r, delayMs));
   const result = await runAgent({ officeId: office._id, userId: user._id, message: item.input, providerName: provider });
   const { pass, failed } = score(result, item.expect);
   rows.push({ id: item.id, input: item.input, expect: item.expect, pass, failed, got: result.structured || null, toolCalls: (result.toolCalls || []).map((c) => ({ tool: c.tool, args: c.args, ok: c.result?.ok })), usage: result.usage || null, error: result.error || null });
