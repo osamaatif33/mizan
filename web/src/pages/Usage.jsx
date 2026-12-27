@@ -29,7 +29,7 @@ export default function Usage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">لوحة التكلفة</h1>
-        <p className="mt-1 text-sm text-ink-700/80">توكنز وتكلفة كل طلب وكل مكتب، وسقف شهري لكل مكتب. الشهر: {data.month} — المزوّد: {data.provider === 'mock' ? 'محلي بدون مفتاح' : data.model}.</p>
+        <p className="mt-1 text-sm text-ink-700/80">توكنز وتكلفة كل طلب وكل مكتب، وسقف شهري لكل مكتب. الشهر: {data.month} — المزوّد: {data.provider === 'mock' ? 'محلي بدون مفتاح' : `${data.provider} · ${data.model}`}.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

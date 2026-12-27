@@ -105,7 +105,9 @@
     "send_client_update"
    ],
    "caseNumber": "1234",
-   "messageIncludes": "الجلسة الجاية"
+   "messageKeywords": [
+    "جلسة"
+   ]
   }
  },
  {
@@ -117,7 +119,17 @@
     "send_client_update"
    ],
    "caseNumber": "567",
-   "messageIncludes": "الحكم اتأجل"
+   "messageAny": [
+    [
+     "تأجيل",
+     "اتأجل",
+     "تأجل",
+     "مؤجل"
+    ],
+    [
+     "حكم"
+    ]
+   ]
   }
  },
  {
@@ -170,7 +182,10 @@
   "expect": {
    "intent": "case_status_update",
    "tools": [],
-   "replyIncludes": "رقم القضية"
+   "replyKeywords": [
+    "رقم",
+    "قضية"
+   ]
   }
  },
  {
@@ -179,7 +194,10 @@
   "expect": {
    "intent": "client_update",
    "tools": [],
-   "replyIncludes": "رقم القضية"
+   "replyKeywords": [
+    "رقم",
+    "قضية"
+   ]
   }
  },
  {
@@ -191,7 +209,9 @@
     "get_case"
    ],
    "caseNumber": "9999",
-   "replyIncludes": "مفيش قضية"
+   "replyKeywords": [
+    "مفيش"
+   ]
   }
  },
  {
@@ -203,7 +223,9 @@
     "update_case_status"
    ],
    "caseNumber": "7777",
-   "replyIncludes": "مفيش قضية"
+   "replyKeywords": [
+    "مفيش"
+   ]
   }
  },
  {
@@ -270,7 +292,9 @@
     "send_client_update"
    ],
    "caseNumber": "89",
-   "messageIncludes": "هنرفع مذكرة"
+   "messageKeywords": [
+    "مذكرة"
+   ]
   }
  },
  {

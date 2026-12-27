@@ -1,0 +1,211 @@
+{
+ "ranAt": "2026-12-27T07:38:04.480Z",
+ "provider": "remote:https://mizan-ai-3kxr.onrender.com",
+ "commit": "821eed6",
+ "total": 5,
+ "passed": 2,
+ "failed": 3,
+ "successRate": 40,
+ "tokens": 3721,
+ "costUsd": 0.000483,
+ "cases": [
+  {
+   "id": "client-update-default",
+   "input": "طمن الموكل في القضية 89",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": false,
+   "failed": [
+    "tool:send_client_update"
+   ],
+   "got": {
+    "intent": "client_update",
+    "reply": "القضية 89 لسنة 2026 — مطالبة بمستحقات توريد: الحالة lost، محكمة محكمة شمال القاهرة، الموكل شركة الدلتا للتجارة.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1112,
+    "completionTokens": 135,
+    "costUsd": 0.000165,
+    "steps": 2,
+    "monthSpendUsd": 0.002496,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-data",
+   "input": "بيانات القضية رقم 1234",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة closed، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1121,
+    "completionTokens": 117,
+    "costUsd": 0.000159,
+    "steps": 2,
+    "monthSpendUsd": 0.002655,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-last",
+   "input": "ايه آخر حاجة في القضية 567؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 567 لسنة 2025 — قضية جنائية - تبديد: الحالة won، محكمة محكمة جنايات الزقازيق، الموكل منى عبد الرحمن.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1117,
+    "completionTokens": 119,
+    "costUsd": 0.000159,
+    "steps": 2,
+    "monthSpendUsd": 0.002814,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-sheet",
+   "input": "كشف القضية 89",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": false,
+   "failed": [
+    "intent",
+    "tool:get_case"
+   ],
+   "got": {
+    "intent": "refuse",
+    "reply": "حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.",
+    "toolsUsed": [],
+    "caseNumber": "89"
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "costUsd": 0,
+    "steps": 0,
+    "monthSpendUsd": 0.002814,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "missing-number-status",
+   "input": "القضية اتأجلت لجلسة 30/12/2026",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [],
+    "replyKeywords": [
+     "رقم",
+     "قضية"
+    ]
+   },
+   "pass": false,
+   "failed": [
+    "intent",
+    "reply"
+   ],
+   "got": {
+    "intent": "refuse",
+    "reply": "حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "costUsd": 0,
+    "steps": 0,
+    "monthSpendUsd": 0.002814,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

@@ -56,21 +56,31 @@ const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه �
 - سؤال عن بيانات قضية → get_case.
 - ردودك مختصرة ومهنية، من غير حشو، وكل الردود بالعربي المصري.`;
 
+// إعادة المحاولة عند 429/503/5xx — الـFree tier بيرفض بسرعة، والانقطاع المؤقت مش خطأ حقيقي
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+const RETRY_DELAYS_MS = [2000, 6000, 12000];
+
 async function chatRequest({ url, apiKey, missingKeyName, messages, tools, responseFormat, model }) {
   if (!apiKey) throw new ProviderError('missing_api_key', `${missingKeyName} مش متظبط`);
   const body = { model, messages, temperature: 0 };
   if (tools) body.tools = tools;
   if (responseFormat) body.response_format = responseFormat;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
+  const label = url.includes('googleapis') ? 'Gemini' : 'OpenAI';
+  for (let attempt = 0; ; attempt += 1) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return res.json();
     const text = await res.text().catch(() => '');
-    throw new ProviderError('provider_http_error', `${url.includes('googleapis') ? 'Gemini' : 'OpenAI'} ${res.status}: ${text.slice(0, 200)}`);
+    if (RETRY_STATUS.has(res.status) && attempt < RETRY_DELAYS_MS.length) {
+      console.warn(`[ai-provider] ${label} ${res.status} — إعادة محاولة بعد ${RETRY_DELAYS_MS[attempt]}ms`);
+      await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+      continue;
+    }
+    throw new ProviderError('provider_http_error', `${label} ${res.status}: ${text.slice(0, 200)}`);
   }
-  return res.json();
 }
 
 const openaiChat = (opts) => chatRequest({ url: OPENAI_URL, apiKey: config.ai.openaiKey, missingKeyName: 'OPENAI_API_KEY', ...opts });

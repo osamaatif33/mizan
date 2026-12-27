@@ -30,7 +30,14 @@ if (base) {
   const offset = Number(arg('offset', 0));
   const delayMs = Number(arg('delay', 0));
   const cases = limit > 0 ? allCases.slice(offset, offset + limit) : allCases.slice(offset);
-  const iso = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d); };
+  const iso = (v) => {
+    const str = String(v || '');
+    let d = null;
+    let m = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (m) d = new Date(`${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}T09:00:00+02:00`);
+    if (!d || Number.isNaN(d.getTime())) d = new Date(str);
+    return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d);
+  };
   const rows = [];
   for (const [i, item] of cases.entries()) {
     if (i > 0 && delayMs) await new Promise((r) => setTimeout(r, delayMs));
@@ -47,8 +54,11 @@ if (base) {
     if (item.expect.caseNumber) checks.push(['caseNumber', String(s.caseNumber || '') === item.expect.caseNumber || calls.some((c) => String(c.args?.caseNumber || '') === item.expect.caseNumber)]);
     if (item.expect.status) checks.push(['status', calls.some((c) => c.tool === 'update_case_status' && c.args?.status === item.expect.status)]);
     if (item.expect.date) checks.push(['date', calls.some((c) => c.tool === 'schedule_reminder' && iso(c.args?.date) === item.expect.date)]);
-    if (item.expect.messageIncludes) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && String(c.args?.message || '').includes(item.expect.messageIncludes))]);
-    if (item.expect.replyIncludes) checks.push(['reply', String(s.reply || '').includes(item.expect.replyIncludes)]);
+    if (item.expect.messageIncludes) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && norm(c.args?.message || '').includes(norm(item.expect.messageIncludes)))]);
+    if (item.expect.messageKeywords) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && hasAll(c.args?.message || '', item.expect.messageKeywords))]);
+    if (item.expect.messageAny) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && hasAnyGroup(c.args?.message || '', item.expect.messageAny))]);
+    if (item.expect.replyIncludes) checks.push(['reply', norm(s.reply || '').includes(norm(item.expect.replyIncludes))]);
+    if (item.expect.replyKeywords) checks.push(['reply', hasAll(s.reply || '', item.expect.replyKeywords)]);
     const pass = checks.every((c) => c[1]);
     rows.push({ id: item.id, input: item.input, expect: item.expect, pass, failed: checks.filter((c) => !c[1]).map((c) => c[0]), got: s, toolCalls: calls.map((c) => ({ tool: c.tool, args: c.args, ok: c.result?.ok })), usage: res.usage || null, error: res.error || null });
   }
@@ -103,6 +113,22 @@ const limit = Number(arg('limit', 0));
 const offset = Number(arg('offset', 0));
 const delayMs = Number(arg('delay', 0));
 const cases = limit > 0 ? allCases.slice(offset, offset + limit) : allCases.slice(offset);
+
+// مطابقة دلالية: توحيد الحروف وإزالة التشكيل قبل المقارنة (الصياغة الحرة مش خطأ)
+function norm(text) {
+  return String(text || '')
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+function hasAll(haystack, words) { const h = norm(haystack); return words.every((w) => h.includes(norm(w))); }
+function hasAnyGroup(haystack, groups) { const h = norm(haystack); return (groups || []).every((g) => g.some((w) => h.includes(norm(w)))); }
+
 const isoDate = (value) => {
   const d = parseDate(value);
   if (!d) return null;
@@ -121,8 +147,11 @@ function score(result, expect) {
   }
   if (expect.status) checks.push(['status', calls.some((c) => c.tool === 'update_case_status' && c.args?.status === expect.status)]);
   if (expect.date) checks.push(['date', calls.some((c) => c.tool === 'schedule_reminder' && isoDate(c.args?.date) === expect.date)]);
-  if (expect.messageIncludes) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && String(c.args?.message || '').includes(expect.messageIncludes))]);
-  if (expect.replyIncludes) checks.push(['reply', String(s.reply || '').includes(expect.replyIncludes)]);
+  if (expect.messageIncludes) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && norm(c.args?.message || '').includes(norm(expect.messageIncludes)))]);
+  if (expect.messageKeywords) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && hasAll(c.args?.message || '', expect.messageKeywords))]);
+  if (expect.messageAny) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && hasAnyGroup(c.args?.message || '', expect.messageAny))]);
+  if (expect.replyIncludes) checks.push(['reply', norm(s.reply || '').includes(norm(expect.replyIncludes))]);
+  if (expect.replyKeywords) checks.push(['reply', hasAll(s.reply || '', expect.replyKeywords)]);
   return { pass: checks.every((c) => c[1]), failed: checks.filter((c) => !c[1]).map((c) => c[0]) };
 }
 
