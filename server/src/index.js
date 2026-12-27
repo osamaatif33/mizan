@@ -42,6 +42,13 @@ process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', 
 process.on('uncaughtException', (err) => console.error('[uncaughtException]', err?.message || err));
 
 async function main() {
+  // وضع المعاينة فقط: قاعدة بيانات في الذاكرة لما مفيش MONGODB_URI (البيانات بتترجع لأصلها مع كل إعادة تشغيل)
+  if (!process.env.MONGODB_URI && process.env.PREVIEW_DEMO === '1') {
+    const { MongoMemoryServer } = await import('mongodb-memory-server');
+    const mem = await MongoMemoryServer.create({ instance: { dbName: 'mizan' } });
+    process.env.MONGODB_URI = mem.getUri('mizan');
+    console.log('[preview] in-memory demo database');
+  }
   await connectDb();
 
   // Fresh database (first deploy): create the demo office so the link opens on a working app.
