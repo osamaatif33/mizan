@@ -25,6 +25,6 @@ export const config = {
     provider: process.env.AI_PROVIDER || 'mock', // mock | openai
     monthlyCapUsd: Number(process.env.AI_MONTHLY_CAP_USD || 5),
     geminiKey: process.env.GEMINI_API_KEY || '',
-    geminiModel: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   },
 };

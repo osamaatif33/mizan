@@ -112,9 +112,11 @@ function chatCompletionsProvider({ name, model, chat, jsonMode }) {
           ...toolMessages,
           { role: 'user', content: 'لخّص اللي حصل في JSON بالمخطط المطلوب: intent، reply (عربي مصري مختصر)، toolsUsed، caseNumber لو موجود.' },
         ],
-        responseFormat: jsonMode
+        responseFormat: jsonMode === 'schema'
           ? { type: 'json_schema', json_schema: { name: 'mizan_reply', strict: true, schema: RESPONSE_SCHEMA } }
-          : { type: 'json_object' },
+          : jsonMode === 'json'
+            ? { type: 'json_object' }
+            : undefined,
       });
       const content = data.choices?.[0]?.message?.content || '{}';
       let parsed = {};
@@ -135,14 +137,14 @@ const openaiProvider = chatCompletionsProvider({
   name: 'openai',
   model: () => config.ai.model,
   chat: openaiChat,
-  jsonMode: true,
+  jsonMode: 'schema',
 });
 
 const geminiProvider = chatCompletionsProvider({
   name: 'gemini',
   model: () => config.ai.geminiModel,
   chat: (opts) => chatRequest({ url: GEMINI_URL, apiKey: config.ai.geminiKey, missingKeyName: 'GEMINI_API_KEY', ...opts }),
-  jsonMode: false,
+  jsonMode: 'none',
 });
 
 function intentFromTools(calls) {
