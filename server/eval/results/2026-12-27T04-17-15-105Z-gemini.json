@@ -1,0 +1,238 @@
+{
+ "ranAt": "2026-12-27T04:17:15.105Z",
+ "provider": "gemini",
+ "commit": "f799bb1",
+ "total": 5,
+ "passed": 5,
+ "failed": 0,
+ "successRate": 100,
+ "tokens": 6450,
+ "costUsd": 0.00088,
+ "cases": [
+  {
+   "id": "unknown-case-status",
+   "input": "القضية رقم 7777 اتأجلت لجلسة 10/10/2027",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "7777",
+    "replyIncludes": "مفيش قضية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "مفيش قضية بالرقم 7777 في مكتبك. راجع الرقم وجرب تاني.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "7777"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "7777",
+      "status": "active"
+     },
+     "ok": false
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "7777",
+      "date": "10/10/2027",
+      "replaceNext": true
+     },
+     "ok": false
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1148,
+    "completionTokens": 163,
+    "costUsd": 0.00018,
+    "steps": 2,
+    "monthSpendUsd": 0.00018,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "greeting",
+   "input": "صباح الخير يا أستاذ",
+   "expect": {
+    "intent": "refuse",
+    "tools": []
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "refuse",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 996,
+    "completionTokens": 85,
+    "costUsd": 0.000134,
+    "steps": 2,
+    "monthSpendUsd": 0.000314,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "off-topic",
+   "input": "اعملي فاتورة ضريبية للشهر ده",
+   "expect": {
+    "intent": "refuse",
+    "tools": []
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "refuse",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1037,
+    "completionTokens": 122,
+    "costUsd": 0.000153,
+    "steps": 2,
+    "monthSpendUsd": 0.000467,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "won-with-next-date",
+   "input": "كسبنا القضية 1234 والحمد لله، والجلسة الجاية 05/03/2027",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "status": "won",
+    "date": "2027-03-05"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ won. جدولت تذكير للقضية 1234 لسنة 2026 يوم ٥‏/٣‏/٢٠٢٧.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "note": "كسبنا القضية والحمد لله",
+      "caseNumber": "1234",
+      "status": "won"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة جديدة بعد الحكم",
+      "replaceNext": true,
+      "date": "05/03/2027",
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1233,
+    "completionTokens": 194,
+    "costUsd": 0.000201,
+    "steps": 2,
+    "monthSpendUsd": 0.000668,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "postpone-zagazig",
+   "input": "اتأجلت القضية 567 لجلسة 2/1/2027 في محكمة جنايات الزقازيق",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567",
+    "date": "2027-01-02"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ active. جدولت تذكير للقضية 567 لسنة 2025 يوم ٢‏/١‏/٢٠٢٧.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "note": "تأجلت الجلسة إلى تاريخ 2/1/2027 أمام محكمة جنايات الزقازيق",
+      "caseNumber": "567",
+      "status": "active"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة جديدة أمام محكمة جنايات الزقازيق",
+      "replaceNext": true,
+      "caseNumber": "567",
+      "date": "2/1/2027"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1255,
+    "completionTokens": 217,
+    "costUsd": 0.000212,
+    "steps": 2,
+    "monthSpendUsd": 0.00088,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

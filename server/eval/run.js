@@ -13,6 +13,63 @@ const arg = (name, fallback) => {
   return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
 const provider = arg('provider', process.env.AI_PROVIDER || 'mock');
+const base = arg('base', ''); // تشغيل التقييم على خدمة منشورة بدل التشغيل المحلي
+
+if (base) {
+  const baseUrl = base.replace(/\/$/, '');
+  const login = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: process.env.EVAL_EMAIL || 'demo@mizan.app', password: process.env.EVAL_PASSWORD || 'demo1234' }),
+  });
+  if (!login.ok) { console.error('login failed', login.status); process.exit(1); }
+  const cookies = login.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const csrf = decodeURIComponent((cookies.match(/mizan_csrf=([^;]+)/) || [])[1] || '');
+  const allCases = JSON.parse(await fs.readFile(path.join(__dirname, 'cases.json'), 'utf8'));
+  const limit = Number(arg('limit', 0));
+  const offset = Number(arg('offset', 0));
+  const delayMs = Number(arg('delay', 0));
+  const cases = limit > 0 ? allCases.slice(offset, offset + limit) : allCases.slice(offset);
+  const iso = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d); };
+  const rows = [];
+  for (const [i, item] of cases.entries()) {
+    if (i > 0 && delayMs) await new Promise((r) => setTimeout(r, delayMs));
+    let res = {};
+    try {
+      const r = await fetch(`${baseUrl}/api/ai/agent`, { method: 'POST', headers: { 'content-type': 'application/json', cookie: cookies, 'x-csrf-token': csrf }, body: JSON.stringify({ message: item.input }) });
+      res = await r.json();
+    } catch (e) { res = { error: String(e).slice(0, 120) }; }
+    const s = res.structured || {};
+    const calls = res.toolCalls || [];
+    const used = calls.map((c) => c.tool);
+    const checks = [['intent', s.intent === item.expect.intent]];
+    for (const tool of item.expect.tools || []) checks.push([`tool:${tool}`, used.includes(tool)]);
+    if (item.expect.caseNumber) checks.push(['caseNumber', String(s.caseNumber || '') === item.expect.caseNumber || calls.some((c) => String(c.args?.caseNumber || '') === item.expect.caseNumber)]);
+    if (item.expect.status) checks.push(['status', calls.some((c) => c.tool === 'update_case_status' && c.args?.status === item.expect.status)]);
+    if (item.expect.date) checks.push(['date', calls.some((c) => c.tool === 'schedule_reminder' && iso(c.args?.date) === item.expect.date)]);
+    if (item.expect.messageIncludes) checks.push(['message', calls.some((c) => c.tool === 'send_client_update' && String(c.args?.message || '').includes(item.expect.messageIncludes))]);
+    if (item.expect.replyIncludes) checks.push(['reply', String(s.reply || '').includes(item.expect.replyIncludes)]);
+    const pass = checks.every((c) => c[1]);
+    rows.push({ id: item.id, input: item.input, expect: item.expect, pass, failed: checks.filter((c) => !c[1]).map((c) => c[0]), got: s, toolCalls: calls.map((c) => ({ tool: c.tool, args: c.args, ok: c.result?.ok })), usage: res.usage || null, error: res.error || null });
+  }
+  const passed = rows.filter((r) => r.pass).length;
+  const rate = Math.round((passed / rows.length) * 1000) / 10;
+  let commit = 'unknown';
+  try { commit = execSync('git rev-parse --short HEAD', { cwd: path.resolve(__dirname, '../..') }).toString().trim(); } catch {}
+  const summary = { ranAt: new Date().toISOString(), provider: `remote:${baseUrl}`, commit, total: rows.length, passed, failed: rows.length - passed, successRate: rate, tokens: rows.reduce((n, r) => n + (r.usage?.promptTokens || 0) + (r.usage?.completionTokens || 0), 0), costUsd: Math.round(rows.reduce((n, r) => n + (r.usage?.costUsd || 0), 0) * 1e6) / 1e6, cases: rows };
+  const stamp = summary.ranAt.replace(/[:.]/g, '-');
+  await fs.mkdir(path.join(__dirname, 'results'), { recursive: true });
+  const file = path.join(__dirname, 'results', `${stamp}-remote.json`);
+  await fs.writeFile(file, JSON.stringify(summary, null, 1));
+  await fs.appendFile(path.join(__dirname, 'HISTORY.md'), `| ${summary.ranAt} | remote | ${commit} | ${passed}/${rows.length} | ${rate}% | ${summary.tokens} توكن | $${summary.costUsd} |\n`);
+  console.log(`\nتقييم ميزان — عن بعد: ${baseUrl} — الكوميت: ${commit}`);
+  console.log('─'.repeat(78));
+  for (const r of rows) { console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.id.padEnd(26)} ${r.pass ? '' : '— فشل: ' + r.failed.join(', ')}`); if (!r.pass) console.log(`      got: ${JSON.stringify(r.got)} calls=${JSON.stringify(r.toolCalls)} err=${r.error || ''}`); }
+  console.log('─'.repeat(78));
+  console.log(`النتيجة: ${passed}/${rows.length} — نسبة النجاح ${rate}% — توكنز ${summary.tokens} — تكلفة $${summary.costUsd}`);
+  console.log(`الملف: ${path.relative(process.cwd(), file)}`);
+  process.exit(0);
+}
 
 const { MongoMemoryServer } = await import('mongodb-memory-server');
 const mongod = await MongoMemoryServer.create({ instance: { dbName: 'mizan-eval' } });

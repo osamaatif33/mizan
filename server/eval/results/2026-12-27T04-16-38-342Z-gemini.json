@@ -1,0 +1,202 @@
+{
+ "ranAt": "2026-12-27T04:16:38.342Z",
+ "provider": "gemini",
+ "commit": "f799bb1",
+ "total": 5,
+ "passed": 3,
+ "failed": 2,
+ "successRate": 60,
+ "tokens": 5773,
+ "costUsd": 0.000739,
+ "cases": [
+  {
+   "id": "lookup-last",
+   "input": "ايه آخر حاجة في القضية 567؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 567 لسنة 2025 — قضية جنائية - تبديد: الحالة active، محكمة محكمة جنايات الزقازيق، الموكل منى عبد الرحمن.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1085,
+    "completionTokens": 119,
+    "costUsd": 0.000156,
+    "steps": 2,
+    "monthSpendUsd": 0.000156,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-sheet",
+   "input": "كشف القضية 89",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 89 لسنة 2026 — مطالبة بمستحقات توريد: الحالة active، محكمة محكمة شمال القاهرة، الموكل شركة الدلتا.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1068,
+    "completionTokens": 126,
+    "costUsd": 0.000157,
+    "steps": 2,
+    "monthSpendUsd": 0.000313,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "missing-number-status",
+   "input": "القضية اتأجلت لجلسة 30/12/2026",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [],
+    "replyIncludes": "رقم القضية"
+   },
+   "pass": false,
+   "failed": [
+    "reply"
+   ],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1030,
+    "completionTokens": 96,
+    "costUsd": 0.000141,
+    "steps": 2,
+    "monthSpendUsd": 0.000454,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "missing-number-client",
+   "input": "ابعت للموكل إن الجلسة اتأجلت",
+   "expect": {
+    "intent": "client_update",
+    "tools": [],
+    "replyIncludes": "رقم القضية"
+   },
+   "pass": false,
+   "failed": [
+    "reply"
+   ],
+   "got": {
+    "intent": "client_update",
+    "reply": "مش فاهم الطلب ده كويس. اكتب مثلًا: «القضية رقم 1234 اتأجلت لجلسة 30/12/2026» أو «ابعت للموكل في القضية 1234: ...».",
+    "toolsUsed": []
+   },
+   "toolCalls": [],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1017,
+    "completionTokens": 106,
+    "costUsd": 0.000144,
+    "steps": 2,
+    "monthSpendUsd": 0.000598,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "unknown-case-lookup",
+   "input": "بيانات القضية رقم 9999",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "9999",
+    "replyIncludes": "مفيش قضية"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "مفيش قضية بالرقم 9999 في مكتبك. راجع الرقم وجرب تاني.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "9999"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "9999"
+     },
+     "ok": false
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1031,
+    "completionTokens": 95,
+    "costUsd": 0.000141,
+    "steps": 2,
+    "monthSpendUsd": 0.000739,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

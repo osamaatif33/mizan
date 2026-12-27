@@ -1,0 +1,146 @@
+{
+ "ranAt": "2026-12-27T04:17:34.669Z",
+ "provider": "gemini",
+ "commit": "f799bb1",
+ "total": 3,
+ "passed": 2,
+ "failed": 1,
+ "successRate": 66.7,
+ "tokens": 3785,
+ "costUsd": 0.000499,
+ "cases": [
+  {
+   "id": "reminder-time",
+   "input": "فكرني بالقضية رقم 1234 يوم 1/2/2027 الساعة 10 الصبح",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-01"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ١‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "1234",
+      "date": "2027-02-01",
+      "note": "جلسة الساعة 10 الصبح"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1146,
+    "completionTokens": 137,
+    "costUsd": 0.000169,
+    "steps": 2,
+    "monthSpendUsd": 0.000169,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-memo",
+   "input": "ابعت للموكل في القضية رقم 89: هنرفع مذكرة بالمستحقات بكرة",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "89",
+    "messageIncludes": "هنرفع مذكرة"
+   },
+   "pass": false,
+   "failed": [
+    "message"
+   ],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل شركة الدلتا في القضية 89 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "message": "بنحيطكم علماً بأنه سيتم رفع مذكرة بالمستحقات غداً في قضيتكم. مع تحيات مكتب ميزان للمحاماة.",
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1130,
+    "completionTokens": 137,
+    "costUsd": 0.000168,
+    "steps": 2,
+    "monthSpendUsd": 0.000337,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lookup-typo-question",
+   "input": "إيه حالة القضية رقم 1234؟",
+   "expect": {
+    "intent": "case_lookup",
+    "tools": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_lookup",
+    "reply": "القضية 1234 لسنة 2026 — نزاع ملكية أرض زراعية: الحالة active، محكمة محكمة الزقازيق الابتدائية، الموكل أحمد سعيد.",
+    "toolsUsed": [
+     "get_case"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "get_case",
+     "args": {
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1108,
+    "completionTokens": 127,
+    "costUsd": 0.000162,
+    "steps": 2,
+    "monthSpendUsd": 0.000499,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}
