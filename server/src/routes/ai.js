@@ -19,7 +19,7 @@ const RESULTS_DIR = path.resolve(__dirname, '../../eval/results');
 aiRouter.post('/agent', aiLimiter, async (req, res) => {
   const message = String(req.body?.message || '').trim();
   const provider = req.body?.provider ? String(req.body.provider) : undefined;
-  if (provider && !['mock', 'openai'].includes(provider)) return res.status(400).json({ error: 'مزوّد غير معروف' });
+  if (provider && !['mock', 'openai', 'gemini'].includes(provider)) return res.status(400).json({ error: 'مزوّد غير معروف' });
   try {
     const result = await runAgent({
       officeId: req.user.officeId,
@@ -76,7 +76,7 @@ aiRouter.get('/usage', async (req, res) => {
 aiRouter.get('/tools', (req, res) => {
   res.json({
     tools: toolSchemas().map((t) => ({ name: t.function.name, description: t.function.description, parameters: t.function.parameters })),
-    providers: ['mock', 'openai'],
+    providers: ['mock', 'openai', 'gemini'],
     activeProvider: config.ai.provider,
   });
 });

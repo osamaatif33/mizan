@@ -41,8 +41,9 @@ const mockProvider = {
   },
 };
 
-// ---------- OpenAI: tool calling حقيقي + structured output ----------
+// ---------- OpenAI و Gemini (نفس واجهة OpenAI المتوافقة): tool calling + structured output ----------
 const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 
 const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه «ميزان». بتكلّم المحامي بالعربي المصري.
 قواعد صارمة:
@@ -50,80 +51,99 @@ const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه �
 - استخدم الأدوات المتاحة بدل ما تفترض بيانات.
 - ردودك مختصرة ومهنية، من غير حشو.`;
 
-async function openaiChat({ messages, tools, responseFormat, model }) {
-  if (!config.ai.openaiKey) throw new ProviderError('missing_api_key', 'OPENAI_API_KEY مش متظبط');
+async function chatRequest({ url, apiKey, missingKeyName, messages, tools, responseFormat, model }) {
+  if (!apiKey) throw new ProviderError('missing_api_key', `${missingKeyName} مش متظبط`);
   const body = { model, messages, temperature: 0 };
   if (tools) body.tools = tools;
   if (responseFormat) body.response_format = responseFormat;
-  const res = await fetch(OPENAI_URL, {
+  const res = await fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${config.ai.openaiKey}` },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new ProviderError('provider_http_error', `OpenAI ${res.status}: ${text.slice(0, 200)}`);
+    throw new ProviderError('provider_http_error', `${url.includes('googleapis') ? 'Gemini' : 'OpenAI'} ${res.status}: ${text.slice(0, 200)}`);
   }
-  const data = await res.json();
-  return data;
+  return res.json();
 }
 
-const openaiProvider = {
+const openaiChat = (opts) => chatRequest({ url: OPENAI_URL, apiKey: config.ai.openaiKey, missingKeyName: 'OPENAI_API_KEY', ...opts });
+
+function chatCompletionsProvider({ name, model, chat, jsonMode }) {
+  return {
+    name,
+    get model() { return model(); },
+    async plan({ message, tools }) {
+      const data = await chat({
+        model: model(),
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: message },
+        ],
+        tools,
+      });
+      const msg = data.choices?.[0]?.message || {};
+      const calls = (msg.tool_calls || []).map((c) => {
+        let args = {};
+        try { args = JSON.parse(c.function?.arguments || '{}'); } catch { args = {}; }
+        return { tool: c.function?.name, args };
+      });
+      return {
+        intent: calls.length ? intentFromTools(calls) : 'refuse',
+        plan: calls,
+        rawMessage: msg,
+        promptTokens: data.usage?.prompt_tokens || 0,
+        completionTokens: data.usage?.completion_tokens || 0,
+      };
+    },
+    async respond({ message, intent, results, rawMessage }) {
+      const toolMessages = results.map((r) => ({
+        role: 'tool',
+        tool_call_id: (rawMessage?.tool_calls || []).find((c) => c.function?.name === r.tool)?.id || `call_${r.tool}`,
+        content: JSON.stringify(r.result),
+      }));
+      const data = await chat({
+        model: model(),
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: message },
+          ...(rawMessage ? [rawMessage] : []),
+          ...toolMessages,
+          { role: 'user', content: 'لخّص اللي حصل في JSON بالمخطط المطلوب: intent، reply (عربي مصري مختصر)، toolsUsed، caseNumber لو موجود.' },
+        ],
+        responseFormat: jsonMode
+          ? { type: 'json_schema', json_schema: { name: 'mizan_reply', strict: true, schema: RESPONSE_SCHEMA } }
+          : { type: 'json_object' },
+      });
+      const content = data.choices?.[0]?.message?.content || '{}';
+      let parsed = {};
+      try { parsed = JSON.parse(content); } catch { parsed = {}; }
+      return {
+        reply: parsed.reply,
+        intent: parsed.intent || intent,
+        caseNumber: parsed.caseNumber,
+        toolsUsed: parsed.toolsUsed,
+        promptTokens: data.usage?.prompt_tokens || 0,
+        completionTokens: data.usage?.completion_tokens || 0,
+      };
+    },
+  };
+}
+
+const openaiProvider = chatCompletionsProvider({
   name: 'openai',
-  get model() { return config.ai.model; },
-  async plan({ message, tools }) {
-    const data = await openaiChat({
-      model: config.ai.model,
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: message },
-      ],
-      tools,
-    });
-    const msg = data.choices?.[0]?.message || {};
-    const calls = (msg.tool_calls || []).map((c) => {
-      let args = {};
-      try { args = JSON.parse(c.function?.arguments || '{}'); } catch { args = {}; }
-      return { tool: c.function?.name, args };
-    });
-    return {
-      intent: calls.length ? intentFromTools(calls) : 'refuse',
-      plan: calls,
-      rawMessage: msg,
-      promptTokens: data.usage?.prompt_tokens || 0,
-      completionTokens: data.usage?.completion_tokens || 0,
-    };
-  },
-  async respond({ message, intent, results, rawMessage }) {
-    const toolMessages = results.map((r) => ({
-      role: 'tool',
-      tool_call_id: (rawMessage?.tool_calls || []).find((c) => c.function?.name === r.tool)?.id || `call_${r.tool}`,
-      content: JSON.stringify(r.result),
-    }));
-    const data = await openaiChat({
-      model: config.ai.model,
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: message },
-        ...(rawMessage ? [rawMessage] : []),
-        ...toolMessages,
-        { role: 'user', content: 'لخّص اللي حصل في JSON بالمخطط المطلوب: intent، reply (عربي مصري مختصر)، toolsUsed، caseNumber لو موجود.' },
-      ],
-      responseFormat: { type: 'json_schema', json_schema: { name: 'mizan_reply', strict: true, schema: RESPONSE_SCHEMA } },
-    });
-    const content = data.choices?.[0]?.message?.content || '{}';
-    let parsed = {};
-    try { parsed = JSON.parse(content); } catch { parsed = {}; }
-    return {
-      reply: parsed.reply,
-      intent: parsed.intent || intent,
-      caseNumber: parsed.caseNumber,
-      toolsUsed: parsed.toolsUsed,
-      promptTokens: data.usage?.prompt_tokens || 0,
-      completionTokens: data.usage?.completion_tokens || 0,
-    };
-  },
-};
+  model: () => config.ai.model,
+  chat: openaiChat,
+  jsonMode: true,
+});
+
+const geminiProvider = chatCompletionsProvider({
+  name: 'gemini',
+  model: () => config.ai.geminiModel,
+  chat: (opts) => chatRequest({ url: GEMINI_URL, apiKey: config.ai.geminiKey, missingKeyName: 'GEMINI_API_KEY', ...opts }),
+  jsonMode: false,
+});
 
 function intentFromTools(calls) {
   const names = calls.map((c) => c.tool);
@@ -137,7 +157,8 @@ function intentFromTools(calls) {
 export function getProvider(name) {
   const which = name || config.ai.provider;
   if (which === 'openai') return openaiProvider;
+  if (which === 'gemini') return geminiProvider;
   return mockProvider;
 }
 
-export const PROVIDERS = ['mock', 'openai'];
+export const PROVIDERS = ['mock', 'openai', 'gemini'];

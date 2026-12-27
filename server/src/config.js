@@ -24,5 +24,7 @@ export const config = {
     model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
     provider: process.env.AI_PROVIDER || 'mock', // mock | openai
     monthlyCapUsd: Number(process.env.AI_MONTHLY_CAP_USD || 5),
+    geminiKey: process.env.GEMINI_API_KEY || '',
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
   },
 };

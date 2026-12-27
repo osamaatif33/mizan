@@ -107,7 +107,7 @@ export async function runAgent({ officeId, userId, message, io, providerName }) 
     console.error('[ai-agent]', errorCode, err.message);
     if (errorCode === 'missing_api_key') {
       await record({ ...base, ok: false, errorCode, steps, promptTokens, completionTokens });
-      return { ok: false, code: 'missing_api_key', error: 'المزوّد الذكي مش متظبط على السيرفر (مفتاح OpenAI ناقص). المسار المحلي شغال.', requestId };
+      return { ok: false, code: 'missing_api_key', error: 'المزوّد الذكي مش متظبط على السيرفر (مفتاح المزوّد ناقص). المسار المحلي شغال.', requestId };
     }
     reply = 'حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.';
     intent = 'refuse';
