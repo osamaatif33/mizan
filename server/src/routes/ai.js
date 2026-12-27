@@ -8,6 +8,7 @@ import { runAgent, officeCap, officeSpend, monthKey } from '../ai/agent.js';
 import { AiUsage } from '../models/AiUsage.js';
 import { toolSchemas } from '../ai/tools.js';
 import { config } from '../config.js';
+import { getProvider } from '../ai/provider.js';
 
 export const aiRouter = express.Router();
 aiRouter.use(requireAuth);
@@ -62,7 +63,7 @@ aiRouter.get('/usage', async (req, res) => {
       completionTokens: spend.completionTokens,
       requests: spend.requests,
       provider: config.ai.provider,
-      model: config.ai.model,
+      model: getProvider(config.ai.provider).model,
       recent,
       byDay: byDay.map((d) => ({ day: d._id, costUsd: Math.round(d.costUsd * 1e6) / 1e6, tokens: d.tokens, requests: d.requests })),
     });

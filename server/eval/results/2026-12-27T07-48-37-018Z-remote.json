@@ -1,0 +1,247 @@
+{
+ "ranAt": "2026-12-27T07:48:37.018Z",
+ "provider": "remote:https://mizan-ai-3kxr.onrender.com",
+ "commit": "c618127",
+ "total": 5,
+ "passed": 4,
+ "failed": 1,
+ "successRate": 80,
+ "tokens": 6769,
+ "costUsd": 0.000864,
+ "cases": [
+  {
+   "id": "reminder-dmy",
+   "input": "فكرني بجلسة القضية رقم 89 يوم 15/01/2027",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "89",
+    "date": "2027-01-15"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 89 لسنة 2026 يوم ١٥‏/١‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "89",
+      "date": "15/01/2027",
+      "replaceNext": false
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1228,
+    "completionTokens": 117,
+    "costUsd": 0.00017,
+    "steps": 2,
+    "monthSpendUsd": 0.00017,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-iso",
+   "input": "فكرني بالقضية 1234 جلسة 2027-02-03",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-03"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ٣‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "date": "2027-02-03",
+      "note": "تذكير بجلسة القضية",
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1240,
+    "completionTokens": 120,
+    "costUsd": 0.000172,
+    "steps": 2,
+    "monthSpendUsd": 0.000342,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-no-date",
+   "input": "نبهني بجلسة القضية 567",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 567 لسنة 2025 يوم ٢٨‏/١٢‏/٢٠٢٦.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1186,
+    "completionTokens": 92,
+    "costUsd": 0.000155,
+    "steps": 2,
+    "monthSpendUsd": 0.000497,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-explicit",
+   "input": "ابعت للموكل في القضية 1234: الجلسة الجاية يوم 30/12 الساعة 9 الصبح",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "1234",
+    "messageKeywords": [
+     "جلسة"
+    ]
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل أحمد سعيد في القضية 1234 لسنة 2026.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "1234",
+      "message": "تم تحديد موعد الجلسة القادمة في القضية رقم 1234 يوم 30/12 الساعة 9 صباحاً. برجاء الحضور في الموعد المحدد."
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1256,
+    "completionTokens": 146,
+    "costUsd": 0.000184,
+    "steps": 2,
+    "monthSpendUsd": 0.001027,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "client-update-postpone",
+   "input": "بلّغ الموكل في القضية 567 إن الحكم اتأجل للشهر الجاي",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "567",
+    "messageAny": [
+     [
+      "تأجيل",
+      "اتأجل",
+      "تأجل",
+      "مؤجل"
+     ],
+     [
+      "حكم"
+     ]
+    ]
+   },
+   "pass": false,
+   "failed": [
+    "message"
+   ],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل منى عبد الرحمن في القضية 567 لسنة 2025.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "message": "مرحباً بك، نحيطكم علماً بأنه قد تم تأجيل نظر القضية رقم 567 لشهر القادم، وسنوافيكم بأية مستجدات في حينها.",
+      "caseNumber": "567"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1237,
+    "completionTokens": 147,
+    "costUsd": 0.000183,
+    "steps": 2,
+    "monthSpendUsd": 0.001366,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

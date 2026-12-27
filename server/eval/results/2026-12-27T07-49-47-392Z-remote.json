@@ -1,0 +1,351 @@
+{
+ "ranAt": "2026-12-27T07:49:47.392Z",
+ "provider": "remote:https://mizan-ai-3kxr.onrender.com",
+ "commit": "c618127",
+ "total": 7,
+ "passed": 7,
+ "failed": 0,
+ "successRate": 100,
+ "tokens": 9749,
+ "costUsd": 0.001293,
+ "cases": [
+  {
+   "id": "postpone-with-date",
+   "input": "النهاردة في محكمة الزقازيق القضية رقم 1234 لسنة 2026 اتأجلت لجلسة 30/12/2026 للمرافعة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "status": "active",
+    "date": "2026-12-30"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ active. جدولت تذكير للقضية 1234 لسنة 2026 يوم ٣٠‏/١٢‏/٢٠٢٦.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "1234 لسنة 2026",
+      "status": "active",
+      "note": "اتأجلت للمرافعة لجلسة 30/12/2026"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة المرافعة",
+      "date": "30/12/2026",
+      "caseNumber": "1234 لسنة 2026",
+      "replaceNext": true
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1393,
+    "completionTokens": 235,
+    "costUsd": 0.000233,
+    "steps": 2,
+    "monthSpendUsd": 0.001958,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "won-case",
+   "input": "الحمد لله كسبنا القضية رقم 567 لسنة 2025 النهاردة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "567",
+    "status": "won"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ won.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "567 لسنة 2025",
+      "note": "الحمد لله كسبنا القضية النهاردة",
+      "status": "won"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1188,
+    "completionTokens": 143,
+    "costUsd": 0.000176,
+    "steps": 2,
+    "monthSpendUsd": 0.002134,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "lost-case",
+   "input": "خسرنا القضية رقم 89 النهاردة في محكمة شمال القاهرة",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "89",
+    "status": "lost"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 89 لسنة 2026 لـ lost.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "status": "lost",
+      "note": "خسرنا القضية اليوم في محكمة شمال القاهرة",
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1170,
+    "completionTokens": 122,
+    "costUsd": 0.000166,
+    "steps": 2,
+    "monthSpendUsd": 0.0023,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "closed-case",
+   "input": "قفلنا القضية رقم 1234 خلاص ومش محتاجين جلسات",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "1234",
+    "status": "closed"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 1234 لسنة 2026 لـ closed.",
+    "toolsUsed": [
+     "update_case_status"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "1234",
+      "status": "closed",
+      "note": "تم إغلاق القضية بناءً على طلب المحامي ولا توجد جلسات أخرى"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1183,
+    "completionTokens": 132,
+    "costUsd": 0.000171,
+    "steps": 2,
+    "monthSpendUsd": 0.002471,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "postpone-no-date",
+   "input": "القضية 567 اتأجلت لجلسة الشهر الجاي",
+   "expect": {
+    "intent": "case_status_update",
+    "tools": [
+     "update_case_status"
+    ],
+    "caseNumber": "567",
+    "status": "active"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "case_status_update",
+    "reply": "حدّثت حالة القضية 567 لسنة 2025 لـ active. جدولت تذكير للقضية 567 لسنة 2025 يوم ٢٨‏/١٢‏/٢٠٢٦.",
+    "toolsUsed": [
+     "update_case_status",
+     "schedule_reminder"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "update_case_status",
+     "args": {
+      "caseNumber": "567",
+      "status": "active",
+      "note": "تأجيل الجلسة للشهر القادم"
+     },
+     "ok": true
+    },
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "caseNumber": "567",
+      "replaceNext": true,
+      "date": "الشهر القادم"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1288,
+    "completionTokens": 170,
+    "costUsd": 0.000197,
+    "steps": 2,
+    "monthSpendUsd": 0.002668,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-dmy",
+   "input": "فكرني بجلسة القضية رقم 89 يوم 15/01/2027",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "89",
+    "date": "2027-01-15"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 89 لسنة 2026 يوم ١٥‏/١‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "89"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة القضية",
+      "date": "15/01/2027",
+      "caseNumber": "89"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1232,
+    "completionTokens": 122,
+    "costUsd": 0.000172,
+    "steps": 2,
+    "monthSpendUsd": 0.00284,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  },
+  {
+   "id": "reminder-iso",
+   "input": "فكرني بالقضية 1234 جلسة 2027-02-03",
+   "expect": {
+    "intent": "reminder_schedule",
+    "tools": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234",
+    "date": "2027-02-03"
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "reminder_schedule",
+    "reply": "جدولت تذكير للقضية 1234 لسنة 2026 يوم ٣‏/٢‏/٢٠٢٧.",
+    "toolsUsed": [
+     "schedule_reminder"
+    ],
+    "caseNumber": "1234"
+   },
+   "toolCalls": [
+    {
+     "tool": "schedule_reminder",
+     "args": {
+      "note": "جلسة جديدة",
+      "date": "2027-02-03",
+      "caseNumber": "1234"
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1235,
+    "completionTokens": 136,
+    "costUsd": 0.000178,
+    "steps": 2,
+    "monthSpendUsd": 0.003018,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}

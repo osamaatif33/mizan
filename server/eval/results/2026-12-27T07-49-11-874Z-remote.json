@@ -1,0 +1,67 @@
+{
+ "ranAt": "2026-12-27T07:49:11.874Z",
+ "provider": "remote:https://mizan-ai-3kxr.onrender.com",
+ "commit": "c618127",
+ "total": 1,
+ "passed": 1,
+ "failed": 0,
+ "successRate": 100,
+ "tokens": 1388,
+ "costUsd": 0.000184,
+ "cases": [
+  {
+   "id": "client-update-postpone",
+   "input": "بلّغ الموكل في القضية 567 إن الحكم اتأجل للشهر الجاي",
+   "expect": {
+    "intent": "client_update",
+    "tools": [
+     "send_client_update"
+    ],
+    "caseNumber": "567",
+    "messageAny": [
+     [
+      "تأجيل",
+      "اتأجل",
+      "تأجل",
+      "مؤجل"
+     ],
+     [
+      "حكم"
+     ]
+    ]
+   },
+   "pass": true,
+   "failed": [],
+   "got": {
+    "intent": "client_update",
+    "reply": "بعتها للموكل منى عبد الرحمن في القضية 567 لسنة 2025.",
+    "toolsUsed": [
+     "send_client_update"
+    ],
+    "caseNumber": "567"
+   },
+   "toolCalls": [
+    {
+     "tool": "send_client_update",
+     "args": {
+      "caseNumber": "567",
+      "message": "مرحباً، نحيطكم علماً بأنه تم تأجيل النطق بالحكم في القضية رقم 567 إلى الشهر القادم. سنوافيكم بالتفاصيل فور حدوث جديد."
+     },
+     "ok": true
+    }
+   ],
+   "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "promptTokens": 1237,
+    "completionTokens": 151,
+    "costUsd": 0.000184,
+    "steps": 2,
+    "monthSpendUsd": 0.001725,
+    "capUsd": 5,
+    "month": "2026-12"
+   },
+   "error": null
+  }
+ ]
+}
