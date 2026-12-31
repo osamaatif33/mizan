@@ -62,7 +62,8 @@ const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه �
 - «القضية ٥٦٧ وصلت إيه؟» → get_case فقط (قراءة، مفيش تغيير).
 - «القضية ٥٦٧ بقت مكسوبة» → update_case_status(status=won) فقط (تحديث، مش قراءة).
 - «أجلت القضية ٥٦٧ لـ ٢٠/١» → update_case_status(status=active) + schedule_reminder(date=2027-01-20, replaceNext=true).
-- «بلّغ الموكل إن القضية ٥٦٧ اتأجلت» → send_client_update برسالة قصيرة (مش update_case_status لو مفيش تاريخ جديد).`;
+- «بلّغ الموكل إن القضية ٥٦٧ اتأجلت» → send_client_update برسالة قصيرة (مش update_case_status لو مفيش تاريخ جديد).
+- «طمّن الموكل في القضية ٨٩» → send_client_update فقط (مش get_case، ومش رد بسؤال).`;
 
 // إعادة المحاولة عند 429/503/5xx — الـFree tier بيرفض بسرعة، والانقطاع المؤقت مش خطأ حقيقي
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
