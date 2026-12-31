@@ -119,7 +119,23 @@ export async function runAgent({ officeId, userId, message, io, providerName }) 
     toolsUsed: results.map((r) => r.tool),
     caseNumber: extractCaseNumber(text) || undefined,
   };
-  const check = validate(structured, RESPONSE_SCHEMA);
+  let check = validate(structured, RESPONSE_SCHEMA);
+  if (!check.valid) {
+    // محاولة إصلاح واحدة: نرجع للموديل بأخطاء المدقق بدل ما نرمي رد احتياطي فوراً
+    schemaErrors = check.errors;
+    try {
+      const repaired = await provider.respond({ message: text, intent, results, rawMessage, repair: check.errors });
+      steps += 1;
+      promptTokens += repaired.promptTokens || 0;
+      completionTokens += repaired.completionTokens || 0;
+      intent = repaired.intent || intent;
+      structured.intent = intent;
+      structured.reply = String(repaired.reply || '').slice(0, 800);
+      check = validate(structured, RESPONSE_SCHEMA);
+    } catch (err) {
+      console.error('[ai-repair]', err.message);
+    }
+  }
   if (!check.valid) {
     schemaErrors = check.errors;
     ok = false;
