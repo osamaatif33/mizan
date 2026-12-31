@@ -55,7 +55,14 @@ const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه �
 - «ابعت/بلّغ/طمن/راسل الموكل» → لازم تنادي send_client_update برسالة عربية مهنية قصيرة، حتى لو الكلام فيه تأجيل أو حكم؛ متستبدلهاش بـupdate_case_status.
 - تذكير من غير تاريخ → schedule_reminder من غير date (الكود هيحط بكرة).
 - سؤال عن بيانات قضية → get_case.
-- ردودك مختصرة ومهنية، من غير حشو، وكل الردود بالعربي المصري.`;
+- ردودك مختصرة ومهنية، من غير حشو، وكل الردود بالعربي المصري.
+- حقل reply مينفعش يكون فاضي أبداً: لازم جملة عربية كاملة تقول للمحامي إيه اللي اتعمل.
+
+أمثلة على الفرق بين القراءة والتحديث:
+- «القضية ٥٦٧ وصلت إيه؟» → get_case فقط (قراءة، مفيش تغيير).
+- «القضية ٥٦٧ بقت مكسوبة» → update_case_status(status=won) فقط (تحديث، مش قراءة).
+- «أجلت القضية ٥٦٧ لـ ٢٠/١» → update_case_status(status=active) + schedule_reminder(date=2027-01-20, replaceNext=true).
+- «بلّغ الموكل إن القضية ٥٦٧ اتأجلت» → send_client_update برسالة قصيرة (مش update_case_status لو مفيش تاريخ جديد).`;
 
 // إعادة المحاولة عند 429/503/5xx — الـFree tier بيرفض بسرعة، والانقطاع المؤقت مش خطأ حقيقي
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
@@ -113,12 +120,15 @@ function chatCompletionsProvider({ name, model, chat, jsonMode }) {
         completionTokens: data.usage?.completion_tokens || 0,
       };
     },
-    async respond({ message, intent, results, rawMessage }) {
+    async respond({ message, intent, results, rawMessage, repair }) {
       const toolMessages = results.map((r) => ({
         role: 'tool',
         tool_call_id: (rawMessage?.tool_calls || []).find((c) => c.function?.name === r.tool)?.id || `call_${r.tool}`,
         content: JSON.stringify(r.result),
       }));
+      const repairNote = Array.isArray(repair) && repair.length
+        ? `الرد اللي قبله رفضه المدقق (${repair.join('; ')}). اكتب JSON كامل مطابق للمخطط، وreply لازم يكون جملة عربية واحدة على الأقل فيها نتيجة الشغل.`
+        : 'لخّص اللي حصل في JSON بالمخطط المطلوب: intent، reply (عربي مصري مختصر)، toolsUsed، caseNumber لو موجود.';
       const data = await chat({
         model: model(),
         messages: [
@@ -126,7 +136,7 @@ function chatCompletionsProvider({ name, model, chat, jsonMode }) {
           { role: 'user', content: message },
           ...(rawMessage ? [rawMessage] : []),
           ...toolMessages,
-          { role: 'user', content: 'لخّص اللي حصل في JSON بالمخطط المطلوب: intent، reply (عربي مصري مختصر)، toolsUsed، caseNumber لو موجود.' },
+          { role: 'user', content: repairNote },
         ],
         responseFormat: jsonMode === 'schema'
           ? { type: 'json_schema', json_schema: { name: 'mizan_reply', strict: true, schema: RESPONSE_SCHEMA } }
