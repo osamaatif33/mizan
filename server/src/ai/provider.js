@@ -63,7 +63,11 @@ const SYSTEM_PROMPT = `انت وكيل مكتب محاماة مصري اسمه �
 - «القضية ٥٦٧ بقت مكسوبة» → update_case_status(status=won) فقط (تحديث، مش قراءة).
 - «أجلت القضية ٥٦٧ لـ ٢٠/١» → update_case_status(status=active) + schedule_reminder(date=2027-01-20, replaceNext=true).
 - «بلّغ الموكل إن القضية ٥٦٧ اتأجلت» → send_client_update برسالة قصيرة (مش update_case_status لو مفيش تاريخ جديد).
-- «طمّن الموكل في القضية ٨٩» → send_client_update فقط (مش get_case، ومش رد بسؤال).`;
+- «طمّن الموكل في القضية ٨٩» → send_client_update فقط (مش get_case، ومش رد بسؤال).
+- «طمّن الموكل على القضية ٨٩» → send_client_update فقط.
+- «ابعت للموكل في القضية ٨٩ إن الجلسة اتأجلت» → send_client_update فقط.
+- «بلّغ الموكل في القضية ٨٩ إن الحكم جه» → send_client_update فقط.
+- القاعدة: أي فعل تبليغ أو طمأنة + كلمة «الموكل» + رقم قضية = send_client_update، ومتجيبش بيانات القضية بـget_case إلا لو المحامي سأل عن بيانات.`;
 
 // إعادة المحاولة عند 429/503/5xx — الـFree tier بيرفض بسرعة، والانقطاع المؤقت مش خطأ حقيقي
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
