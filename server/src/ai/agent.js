@@ -110,7 +110,8 @@ export async function runAgent({ officeId, userId, message, io, providerName }) 
       return { ok: false, code: 'missing_api_key', error: 'المزوّد الذكي مش متظبط على السيرفر (مفتاح المزوّد ناقص). المسار المحلي شغال.', requestId };
     }
     reply = 'حصلت مشكلة في المعالجة، مفيش تغيير اتعمل. جرّب تاني.';
-    intent = 'refuse';
+    // منسيبش الـintent يبقى refuse لو الأدوات اتنفذت فعلاً — ده يخلي الشغل الصحيح يتحسب فاشل
+    if (!results.length) intent = 'refuse';
   }
 
   const structured = {
