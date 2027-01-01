@@ -181,8 +181,8 @@ const geminiProvider = chatCompletionsProvider({
 function intentFromTools(calls) {
   const names = calls.map((c) => c.tool);
   if (names.includes('send_client_update')) return 'client_update';
-  if (names.includes('schedule_reminder')) return 'reminder_schedule';
   if (names.includes('update_case_status')) return 'case_status_update';
+  if (names.includes('schedule_reminder')) return 'reminder_schedule';
   if (names.includes('get_case')) return 'case_lookup';
   return 'refuse';
 }
